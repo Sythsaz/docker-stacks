@@ -236,7 +236,7 @@ services:
       - TZ=America/Edmonton
     volumes:
       - /home/hassio/home_assistant/piper_data:/data
-    command: --voice en_US-libritts_r-medium --speaker 0 --length-scale 1.000 --noise-scale 1.500 --noise-w-scale 1.500 --sentence-silence 0.200 --samples-per-chunk 1024 --auto-punctuation .?!
+    command: --voice en_US-libritts_r-medium --speaker 0 --length-scale 1.000 --noise-scale 1.000 --noise-w-scale 1.000 --sentence-silence 0.500 --samples-per-chunk 1024 --auto-punctuation .?! --no-streaming
     restart: unless-stopped
     networks:
       vlan20_servers:
