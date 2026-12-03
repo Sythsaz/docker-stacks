@@ -14,7 +14,7 @@ services:
       - "wud.trigger.type=discord"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: ghcr.io/home-assistant/home-assistant:2026.11.0@sha256:c6c1ca9931036bf3a2c4cc088d8db25dfea3b33935a5ecc83c40349462e2f69e
+    image: ghcr.io/home-assistant/home-assistant:2026.12.0@sha256:6bdeff76dcd53d628418b33bc58864c21cf908bedafdec045de0e9802fd431d1
     container_name: homeassistant
     mac_address: 02:42:0a:00:14:17
     <<: *default-logging
@@ -236,7 +236,7 @@ services:
       - TZ=America/Edmonton
     volumes:
       - /home/hassio/home_assistant/piper_data:/data
-    command: --voice en_US-ryan-high --speaker 0 --length-scale 1.000 --noise-scale 1.000 --noise-w-scale 1.000 --sentence-silence 0.500 --samples-per-chunk 1024 --auto-punctuation .?! --no-streaming
+    command: --voice en_US-ryan-high --speaker 0 --length-scale 1.000 --noise-scale 0.650 --noise-w-scale 0.800 --sentence-silence 0.200 --samples-per-chunk 1024 --auto-punctuation .?!
     restart: unless-stopped
     networks:
       vlan20_servers:
