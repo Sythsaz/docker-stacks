@@ -14,7 +14,7 @@ services:
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
-    image: ghcr.io/homeassistant-ai/ha-mcp:8.5.0@sha256:e1538bcdadb13a5467bbb8258fba3262a05518585e18115742da638adec7057c
+    image: ghcr.io/homeassistant-ai/ha-mcp:8.7.0@sha256:600677bbd7574dfb59682e40d6945f73fcc8852d3684b3671506602473942448
     container_name: ha-mcp
     user: 1000:1000
     command:
@@ -53,7 +53,7 @@ services:
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
-    image: ghcr.io/homeassistant-ai/ha-mcp:8.5.0@sha256:e1538bcdadb13a5467bbb8258fba3262a05518585e18115742da638adec7057c
+    image: ghcr.io/homeassistant-ai/ha-mcp:8.7.0@sha256:600677bbd7574dfb59682e40d6945f73fcc8852d3684b3671506602473942448
     container_name: ha-mcp-pos
     user: 1000:1000
     command:
