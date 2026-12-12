@@ -15,7 +15,7 @@ services:
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
-    image: linuxserver/plex:1.43.4.10903-e5521bd8c-ls324@sha256:1f6f97d76e7bdb013789e94c838f2d9133b01ee4b2d4194148e492c4e4f12d90
+    image: linuxserver/plex:1.43.6.11212-fa660d0cd-ls337@sha256:45555824a9d1559dea24d68a41fa2feed4dfccd584a87314530add33585451ea
     container_name: plex
     mac_address: 02:42:0a:00:14:1b
     security_opt:
