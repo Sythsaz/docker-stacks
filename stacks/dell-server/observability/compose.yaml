@@ -39,12 +39,12 @@ services:
       - ALL
 
   loki-proxy:
-    image: alpine/socat
+    image: alpine/socat:1.8.1.3@sha256:0e7fa20211dba39c1759e602901c4b0121a17ab626cdce7f2c001ad73a5f6771
     container_name: loki-proxy
     restart: unless-stopped
     command: tcp-listen:3100,fork,reuseaddr tcp-connect:loki:3100
     ports:
-      - "3100:3100"
+      - "10.0.20.221:3100:3100"
     networks:
       - observability-net
       - default
@@ -210,3 +210,4 @@ volumes:
   loki_data:
   grafana_data:
   grafana_bundled_plugins:
+

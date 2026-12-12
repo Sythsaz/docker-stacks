@@ -9,10 +9,9 @@ x-logging: &default-logging
 services:
   redis:
     labels:
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.trigger.type=discord"
-      ## Ignore changes to digests to bring back latest ver num instead of tag
+      - "wud.tag.include=^8\\.10\\.\\d+-alpine$$"
+      - "wud.tag.transform=^(\\d+\\.\\d+\\.\\d+)-alpine$$ => $$1"
       - "wud.watch.digest=false"
     image: redis:8.10.1-alpine@sha256:bd999b5cfee25fb24b8320a31fddbd69f462df44c8138c66e369582937beebc0
     <<: *default-logging
@@ -51,11 +50,9 @@ services:
 
   db:
     labels:
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
       - "wud.trigger.type=discord"
-      ## Ignore changes to digests to bring back latest ver num instead of tag
-      - "wud.watch.digest=false"
+      - "wud.watch.digest=true"
     image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
     <<: *default-logging
     security_opt:
@@ -101,12 +98,9 @@ services:
 
   wordpress:
     labels:
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
       - "wud.update=true"
-      - "wud.update.type=patch"
-      ## Ignore changes to digests to bring back latest ver num instead of tag
-      - "wud.watch.digest=false"
+      - "wud.watch.digest=true"
     image: wordpress:7.1.0-php8.5-apache@sha256:a8ee182a3806f9bb9ec2a34851ecb0d8fc6fbf9e421198d2ca7aeaae4bdfc807
     mac_address: 02:42:0a:00:14:16
     <<: *default-logging

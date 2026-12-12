@@ -298,6 +298,7 @@ services:
       infra-net:
     environment:
       CONFIG_USE_ENVIRONMENT_VARIABLES: "true"
+      JAVA_TOOL_OPTIONS: "-XX:-UseBASE64Intrinsics"
       DATABASE_DRIVER: "com.mysql.cj.jdbc.Driver"
       DATABASE_URL: "jdbc:mysql://traccar-db:3306/traccar?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC&useLocalSessionState=true"
       DATABASE_USER: "traccar"
@@ -404,3 +405,4 @@ networks:
   traccar-net:
     driver: bridge
     internal: true
+
