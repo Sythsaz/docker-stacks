@@ -14,7 +14,7 @@ services:
       - "wud.watch=true"
       - "wud.trigger.type=discord"
       - "wud.watch.digest=false"
-    image: ghcr.io/home-assistant/home-assistant:2026.12.0@sha256:6bdeff76dcd53d628418b33bc58864c21cf908bedafdec045de0e9802fd431d1
+    image: ghcr.io/home-assistant/home-assistant:2026.12.2@sha256:43ce996bc9aa97a742da4b48b864875d2c8254cf2ff5836abbcb091ed9e629ac
     container_name: homeassistant
     <<: *default-logging
     security_opt:
