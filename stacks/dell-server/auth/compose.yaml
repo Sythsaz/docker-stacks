@@ -11,8 +11,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     image: ghcr.io/goauthentik/server:2026.8.2@sha256:ff8489a5af4f4fe415ffd180a8e3c10b120bc2592d13d79dac050d977f7b9ecd
@@ -83,8 +81,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     image: ghcr.io/goauthentik/server:2026.8.2@sha256:ff8489a5af4f4fe415ffd180a8e3c10b120bc2592d13d79dac050d977f7b9ecd
@@ -242,8 +238,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     image: ghcr.io/goauthentik/proxy:2026.8.2@sha256:b76e672ad76cbdb30705f242422bec47df903fe9568fac207ba23e9d8713c59e
@@ -292,8 +286,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     image: ghcr.io/goauthentik/ldap:2026.8.2@sha256:570e7663175195b46c9bbf0a22598be533fd1317ef1a97050dd27ba8228de850
@@ -341,8 +333,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     image: ghcr.io/goauthentik/radius:2026.8.2@sha256:0a2c0b45d4e5b1af7976d2ff03830e9d28b29465a49400f4fcddde7c2c9551af

@@ -99,7 +99,6 @@ services:
   wordpress:
     labels:
       - "wud.watch=true"
-      - "wud.update=true"
       - "wud.watch.digest=true"
     image: wordpress:7.1.0-php8.5-apache@sha256:a8ee182a3806f9bb9ec2a34851ecb0d8fc6fbf9e421198d2ca7aeaae4bdfc807
     mac_address: 02:42:0a:00:14:16

@@ -12,8 +12,6 @@ services:
       - "autoheal=true"
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       - "wud.watch.digest=false"
     image: ghcr.io/homeassistant-ai/ha-mcp:8.4.2@sha256:e7ef0dd68cc9bf44665e4ec9302fd6246b5d39c9ef86931c848c95bc3404b7f7
     container_name: ha-mcp
@@ -56,8 +54,6 @@ services:
       - "autoheal=true"
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       - "wud.watch.digest=true"
     image: docker/mcp-gateway:latest@sha256:f5a679a05fc39022a046167bef92aeeb01bcd59485ad27843ae5227db7950688
     container_name: docker-mcp-gateway

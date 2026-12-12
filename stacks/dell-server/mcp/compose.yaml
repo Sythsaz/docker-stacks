@@ -11,8 +11,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
@@ -52,8 +50,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
@@ -91,8 +87,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       ## Removed the semver regex requirement and explicitly re-enabled digest tracking, as no semantic tags exist for it
       - "wud.watch.digest=true"
     image: docker/mcp-gateway:latest@sha256:f5a679a05fc39022a046167bef92aeeb01bcd59485ad27843ae5227db7950688

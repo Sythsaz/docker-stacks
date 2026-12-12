@@ -11,8 +11,6 @@ services:
     labels:
       - "wud.tag.include=^[a-f0-9]+-ls\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       - "wud.watch.digest=false"
     image: 1activegeek/airconnect:5fad7cd1-ls69@sha256:b814f627c7e8f09ec3b03e0858f6c402d99dbf9c30623c095c0eebe4aba938f6
     container_name: aircast
@@ -56,8 +54,6 @@ services:
     labels:
       - "wud.tag.include=^v?\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       - "wud.watch.digest=false"
     image: bluenviron/mediamtx:v1.20.1@sha256:1b029d11049be75630e9b73bb0d5f47b08a7db4eaee89a80bf8f53bc40e56414
     container_name: mediamtx

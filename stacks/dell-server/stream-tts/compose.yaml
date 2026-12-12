@@ -11,8 +11,6 @@ services:
     labels:
       - "wud.tag.include=^v\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       - "wud.watch.digest=false"
     # Source: https://github.com/remsky/Kokoro-FastAPI/pkgs/container/kokoro-fastapi-cpu
     # Update cadence: Patch releases via WUD, minor/major manual review
@@ -59,8 +57,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       - "wud.watch.digest=false"
     # Source: https://hub.docker.com/r/rhasspy/wyoming-piper
     # Update cadence: Patch releases via WUD, minor/major manual review
@@ -109,8 +105,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       - "wud.watch.digest=false"
     # Source: https://hub.docker.com/r/rhasspy/wyoming-whisper
     # Update cadence: Patch releases via WUD, minor/major manual review

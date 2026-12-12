@@ -12,8 +12,6 @@ services:
       - "autoheal=true"
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       - "wud.watch.digest=false"
     image: getwud/wud:9.0.0@sha256:754035e6fa73b6da12c3e6325de3a2c674616b2e86d9e6863a3d24ad48194160
     container_name: wud

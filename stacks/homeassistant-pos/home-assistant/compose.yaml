@@ -136,8 +136,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
     image: esphome/esphome:2026.9.0@sha256:9959730a04c7ee38d61805681778ba5c41aa9c5d72b1ed1e910a83fa572fe18b
     container_name: esphome
     <<: *default-logging
@@ -171,8 +169,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
     image: nodered/node-red:4.0.2@sha256:a649dd711d55490151a2c39a8e48ad0c44325488fbc0e66315f2d2e19e5e1ace
     container_name: nodered
     mac_address: 02:42:0a:00:14:38
@@ -213,8 +209,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
     # Source: https://docs.linuxserver.io/images/docker-grocy/
     # Update cadence: Security patches within 48h, minor versions monthly
     # Last reviewed: 2026-11-13

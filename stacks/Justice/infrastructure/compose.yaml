@@ -12,8 +12,6 @@ services:
       - "autoheal=true"
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       - "wud.watch.digest=false"
     image: tecnativa/docker-socket-proxy:0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
     container_name: socket-proxy
@@ -69,8 +67,6 @@ services:
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
-      - "wud.update=true"
-      - "wud.update.type=patch"
       - "wud.watch.digest=false"
     image: portainer/agent:2.27.1@sha256:d2e6833bb6f067962f79be262066cc96921159bc9a49a3100cacecb542522fd5
     container_name: portainer_agent
