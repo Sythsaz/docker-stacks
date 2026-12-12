@@ -13,7 +13,7 @@ services:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
       - "wud.watch.digest=false"
-    image: getwud/wud:9.0.0@sha256:754035e6fa73b6da12c3e6325de3a2c674616b2e86d9e6863a3d24ad48194160
+    image: getwud/wud:9.10.1@sha256:82477ec824f85e9f40eb7040ead096eb38237c2a7f2d37b235b8fc2d7a4271f0
     container_name: wud
     <<: *default-logging
     security_opt:
