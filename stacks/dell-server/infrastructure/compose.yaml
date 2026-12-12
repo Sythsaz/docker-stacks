@@ -267,7 +267,7 @@ services:
     # Source: https://hub.docker.com/r/traccar/traccar
     # Update cadence: Security patches within 48h, minor versions monthly
     # Last reviewed: 2026-09-11
-    image: traccar/traccar:6.15.3-alpine@sha256:35346b4af46d57adaeff69a548a7d2cb189a2487fe9c24c99044ee7aa104b5df
+    image: traccar/traccar:6.18.1-alpine@sha256:8fb8b477131f9f46987c53e10cc67be98e9d9757acb11402421feaeb39be8b34
     container_name: traccar
     mac_address: 02:20:0a:00:14:14
     <<: *default-logging
