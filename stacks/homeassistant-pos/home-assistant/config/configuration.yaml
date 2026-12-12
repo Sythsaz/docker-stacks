@@ -447,6 +447,13 @@ sensor:
     show_topn: 20
     scan_interval:
       minutes: 30
+  - platform: feedparser
+    name: Endometriosis Petition e-7955
+    feed_url: https://www.ourcommons.ca/petitions/en/Home/Feed/e-7955
+    local_time: true
+    show_topn: 20
+    scan_interval:
+      minutes: 30
 command_line:
   - sensor:
       name: HA DB Size
