@@ -45,7 +45,7 @@ $domainPart = $stackParts[0]
 $service = $stackParts[1]
 
 if ($DeploymentMode -eq 'Auto') {
-    $DeploymentMode = 'Infisical'
+    $DeploymentMode = if ($service -eq 'stream-tts') { 'Standard' } else { 'Infisical' }
 }
 
 if ($domainPart -eq "Justice") {
@@ -61,7 +61,7 @@ elseif ($domainPart -eq "homeassistant-pos") {
     $remoteHost = "homeassistant-pos"
     $remoteBaseDir = "/home/hassio/docker"
     if ([string]::IsNullOrWhiteSpace($ProjectId)) {
-        $ProjectId = "5c473f5d-c2b1-4409-9414-89776e09d30c"
+        $ProjectId = "cde51520-641c-4eeb-bf2b-b38c6b0efadb"
     }
 }
 elseif ($domainPart -eq "dell-server") {
@@ -183,12 +183,12 @@ if ($domainPart -eq "Justice") {
     }
 }
 
-$stackItems = Get-ChildItem -Path $localStackPath | Where-Object { $_.Name -ne "secrets" -and $_.Name -ne ".env" }
+$stackItems = Get-ChildItem -Path $localStackPath | Where-Object { $_.Name -notin @("secrets", ".env", "scratch", "__pycache__") -and $_.Name -notmatch '(\.bak|~bak)$' }
 
 $hashExports = @()
 if ($stackItems.Count -gt 0) {
     $configFiles = Get-ChildItem -Path $localStackPath -File -Recurse | Where-Object { 
-        $_.FullName -notmatch '[\\/]secrets[\\/]' -and 
+        $_.FullName -notmatch '[\\/](secrets|scratch|__pycache__)[\\/]' -and $_.Name -notmatch '(\.bak|~bak)$' -and 
         $_.Name -ne ".env" -and 
         $_.Name -notmatch '^docker-compose' -and 
         $_.Name -notmatch '^compose\.y' 
