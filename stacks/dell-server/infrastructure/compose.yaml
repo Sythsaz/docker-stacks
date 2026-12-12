@@ -320,7 +320,7 @@ services:
     # Source: https://hub.docker.com/_/mariadb
     # Update cadence: Security patches within 48h, minor versions monthly
     # Last reviewed: 2026-09-11
-    image: mariadb:10.11@sha256:07c0aaff7396b74cb7975cba78257178d188e30f531a5db2b617c48beef13c41
+    image: mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
     container_name: traccar-db
     <<: *default-logging
     security_opt:
