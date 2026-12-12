@@ -134,7 +134,8 @@ services:
           pids: 100
 
   trivy-init:
-    image: alpine:latest
+    profiles: ["scan"]
+    image: alpine:3.21
     container_name: trivy-init
     <<: *default-logging
     command: sh -c "chown -R 1000:1000 /cache /tmp_vol"
@@ -145,6 +146,7 @@ services:
       - security-net
 
   trivy:
+    profiles: ["scan"]
     labels:
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.watch=true"
@@ -166,12 +168,7 @@ services:
       - DISCORD_WEBHOOK_URL=${discord_webhook_trivy_ha_auto}
       - TRIVY_CACHE_DIR=/home/trivyuser/.cache/trivy
     entrypoint: ["sh", "-c"]
-    command: 
-      - |
-        while true; do
-          bash /usr/local/bin/trivy_scan_and_notify.sh
-          sleep 86400
-        done
+    command: ["bash /usr/local/bin/trivy_scan_and_notify.sh"]
     volumes:
       - trivy_tmp:/tmp
       - trivy_cache:/home/trivyuser/.cache/trivy
@@ -188,11 +185,6 @@ services:
       vlan20_servers:
         ipv4_address: 10.0.20.42
     mac_address: 02:42:0a:00:14:42
-    healthcheck:
-      test: ["CMD-SHELL", "ps aux | grep sleep || exit 1"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
     deploy:
       resources:
         limits:

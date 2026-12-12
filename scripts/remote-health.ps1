@@ -45,20 +45,30 @@ function Invoke-HostHealthCheck {
     }
 
     try {
-        # 1. Container Status & Health (derive Health from Status because {{.Health}} is not a valid docker ps Go template field)
-        $psOutput = & ssh @sshArgs "docker ps --format '{{.Names}}\t{{.Status}}'" 2>&1
+        # 1. Container Status & Health (include -a to catch Restarting/Created/Exited daemons)
+        $psOutput = & ssh @sshArgs "docker ps -a --format '{{.Names}}\t{{.Status}}\t{{.State}}'" 2>&1
         if ($LASTEXITCODE -ne 0) {
             throw ("SSH/Docker query failed: {0}" -f ($psOutput -join " "))
         }
         foreach ($line in $psOutput) {
             if ([string]::IsNullOrWhiteSpace($line)) { continue }
-            $parts = $line -split "`t", 2
+            $parts = $line -split "`t", 3
             $name = $parts[0]
             $status = if ($parts.Count -gt 1) { $parts[1] } else { "" }
+            $state = if ($parts.Count -gt 2) { $parts[2].ToLowerInvariant() } else { "" }
+
+            # Skip expected one-shot init or intentionally stopped on-demand containers
+            if ($state -eq "exited" -and $status -match "^Exited \(0\)" -and $name -in @("trivy-init", "kokoro-stream", "piper-stream", "whisper-stream")) {
+                continue
+            }
 
             $healthStatus = "none"
             if ($status -match "\(unhealthy\)") {
                 $healthStatus = "unhealthy"
+                $result.HasUnhealthy = $true
+            }
+            elseif ($state -in @("restarting", "created", "dead", "exited", "paused") -or $status -match "^(Restarting|Created|Exited|Dead)") {
+                $healthStatus = if ($state) { $state } else { "stopped" }
                 $result.HasUnhealthy = $true
             }
             elseif ($status -match "\(healthy\)") {
