@@ -4,3 +4,5 @@ FROM aquasec/trivy:0.76.2
 RUN apk update && apk add --no-cache curl jq bash shadow && \
     addgroup -g 1000 trivygroup && \
     adduser -u 1000 -G trivygroup -s /bin/sh -D trivyuser
+
+USER trivyuser

@@ -199,7 +199,7 @@ services:
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
-    image: 1activegeek/airconnect:06743af9-ls86@sha256:99f5f614f4091087d32038a985d6727bfcda2cbfe85d822608495897f0e2cea4
+    image: 1activegeek/airconnect:1.12.4
     container_name: aircast
     mac_address: 02:42:0a:00:14:1d
     networks:
@@ -236,7 +236,7 @@ services:
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
-    image: bluenviron/mediamtx:v1.21.0@sha256:19fddade8d6110a3d718ac0045681fbeba344ae563a066205fe5929a87f7582f
+    image: bluenviron/mediamtx:1.21.0@sha256:19fddade8d6110a3d718ac0045681fbeba344ae563a066205fe5929a87f7582f
     container_name: mediamtx
     mac_address: 02:42:0a:00:14:1e
     security_opt:
@@ -278,7 +278,7 @@ services:
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
-    image: mumblevoip/mumble-server:1.5.915@sha256:b2d6b2d44b712232af90bdef37bfcbbf4e2f9819aee6bf8b7f46588b34973f6f
+    image: mumblevoip/mumble-server:v1.5.939
     container_name: mumble-server
     mac_address: 02:42:0a:00:14:1f
     networks:

@@ -158,7 +158,7 @@ services:
       - "wud.watch=true"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: tecnativa/docker-socket-proxy:0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
+    image: tecnativa/docker-socket-proxy:3.4
     container_name: monitoring-socket-proxy
     logging:
       driver: "json-file"

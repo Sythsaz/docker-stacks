@@ -8,7 +8,9 @@
     ":semanticCommits"
   ],
   "timezone": "America/Edmonton",
-  "baseBranchPatterns": ["$default"],
+  "baseBranchPatterns": [
+    "$default"
+  ],
   "ignorePaths": [
     "archive/**",
     "trivy reports/**",
@@ -24,43 +26,58 @@
   "packageRules": [
     {
       "description": "LinuxServer Plex 4-part + gitsha + ls-revision tag format",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["linuxserver/plex"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "linuxserver/plex"
+      ],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-[a-f0-9]+-ls(?<revision>\\d+)$"
     },
     {
-      "description": "AirConnect gitsha-lsN tags treated as patch increments",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["1activegeek/airconnect"],
-      "versioning": "regex:^[a-f0-9]+-ls(?<patch>\\d+)$"
-    },
-    {
       "description": "4-part numeric versioning for alpine/socat",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["alpine/socat"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "alpine/socat"
+      ],
       "versioning": "semver-extended"
     },
     {
       "description": "Treat Frigate -rc suffixes as semver prereleases so 0.18.0-rc2 upgrades to 0.18.0",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/blakeblackshear/frigate"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/blakeblackshear/frigate"
+      ],
       "versioning": "semver"
     },
     {
       "description": "Keep Authentik server and all outposts in lockstep",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/goauthentik/**"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/goauthentik/**"
+      ],
       "groupName": "authentik"
     },
     {
       "description": "Gate all major updates behind Dependency Dashboard approval",
-      "matchUpdateTypes": ["major"],
+      "matchUpdateTypes": [
+        "major"
+      ],
       "dependencyDashboardApproval": true,
       "automerge": false
     },
     {
       "description": "Tier 0 stacks: PR only, manual review",
-      "matchManagers": ["docker-compose", "dockerfile"],
+      "matchManagers": [
+        "docker-compose",
+        "dockerfile"
+      ],
       "matchFileNames": [
         "stacks/dell-server/security/**",
         "stacks/dell-server/auth/**",
@@ -70,7 +87,9 @@
     },
     {
       "description": "Tier 0 stateful and critical services across all hosts",
-      "matchDatasources": ["docker"],
+      "matchDatasources": [
+        "docker"
+      ],
       "matchPackageNames": [
         "postgres",
         "mariadb",
@@ -89,7 +108,10 @@
     },
     {
       "description": "Tier 1 services: auto-merge patch, digest, and initial pinDigest after CI passes",
-      "matchManagers": ["docker-compose", "dockerfile"],
+      "matchManagers": [
+        "docker-compose",
+        "dockerfile"
+      ],
       "matchPackageNames": [
         "tecnativa/docker-socket-proxy",
         "getwud/wud",
@@ -118,14 +140,26 @@
         "nicolargo/glances",
         "aquasec/trivy"
       ],
-      "matchUpdateTypes": ["patch", "digest", "pinDigest"],
+      "matchUpdateTypes": [
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
       "automerge": true
     },
     {
       "description": "Auto-merge non-major and SHA-pin updates for GitHub Actions",
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
       "automerge": true
     }
-  ]
+  ],
+  "prHourlyLimit": 5
 }
