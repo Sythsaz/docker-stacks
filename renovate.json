@@ -1,0 +1,131 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests",
+    ":configMigration",
+    ":semanticCommits"
+  ],
+  "timezone": "America/Edmonton",
+  "baseBranchPatterns": ["$default"],
+  "ignorePaths": [
+    "archive/**",
+    "trivy reports/**",
+    "templates/**",
+    ".kilo/**",
+    "**/scratch/**"
+  ],
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "prConcurrentLimit": 10,
+  "packageRules": [
+    {
+      "description": "LinuxServer Plex 4-part + gitsha + ls-revision tag format",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["linuxserver/plex"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-[a-f0-9]+-ls(?<revision>\\d+)$"
+    },
+    {
+      "description": "AirConnect gitsha-lsN tags treated as patch increments",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["1activegeek/airconnect"],
+      "versioning": "regex:^[a-f0-9]+-ls(?<patch>\\d+)$"
+    },
+    {
+      "description": "4-part numeric versioning for alpine/socat",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["alpine/socat"],
+      "versioning": "semver-extended"
+    },
+    {
+      "description": "Treat Frigate -rc suffixes as semver prereleases so 0.18.0-rc2 upgrades to 0.18.0",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/blakeblackshear/frigate"],
+      "versioning": "semver"
+    },
+    {
+      "description": "Keep Authentik server and all outposts in lockstep",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/goauthentik/**"],
+      "groupName": "authentik"
+    },
+    {
+      "description": "Gate all major updates behind Dependency Dashboard approval",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Tier 0 stacks: PR only, manual review",
+      "matchManagers": ["docker-compose", "dockerfile"],
+      "matchFileNames": [
+        "stacks/dell-server/security/**",
+        "stacks/dell-server/auth/**",
+        "stacks/dell-server/vaultwarden/**"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Tier 0 stateful and critical services across all hosts",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "postgres",
+        "mariadb",
+        "mysql",
+        "redis",
+        "eclipse-mosquitto",
+        "wordpress",
+        "infisical/infisical",
+        "ghcr.io/home-assistant/home-assistant",
+        "ghcr.io/blakeblackshear/frigate",
+        "ghcr.io/dani-garcia/vaultwarden",
+        "ghcr.io/goauthentik/**",
+        "linuxserver/plex"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Tier 1 services: auto-merge patch, digest, and initial pinDigest after CI passes",
+      "matchManagers": ["docker-compose", "dockerfile"],
+      "matchPackageNames": [
+        "tecnativa/docker-socket-proxy",
+        "getwud/wud",
+        "portainer/portainer-ce",
+        "portainer/agent",
+        "traccar/traccar",
+        "esphome/esphome",
+        "nodered/node-red",
+        "ghcr.io/tasmoadmin/tasmoadmin",
+        "ghcr.io/homeassistant-ai/ha-mcp",
+        "ghcr.io/music-assistant/server",
+        "ghcr.io/remsky/kokoro-fastapi-cpu",
+        "rhasspy/wyoming-piper",
+        "rhasspy/wyoming-whisper",
+        "bluenviron/mediamtx",
+        "1activegeek/airconnect",
+        "mumblevoip/mumble-server",
+        "lscr.io/linuxserver/grocy",
+        "grafana/grafana",
+        "grafana/loki",
+        "grafana/promtail",
+        "alpine/socat",
+        "docker/mcp-gateway",
+        "ghcr.io/analogj/scrutiny",
+        "willfarrell/autoheal",
+        "nicolargo/glances",
+        "aquasec/trivy"
+      ],
+      "matchUpdateTypes": ["patch", "digest", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "Auto-merge non-major and SHA-pin updates for GitHub Actions",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "automerge": true
+    }
+  ]
+}

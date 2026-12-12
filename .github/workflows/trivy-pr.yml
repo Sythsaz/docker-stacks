@@ -1,0 +1,57 @@
+name: Trivy Image & Compose Gate
+on:
+  pull_request:
+    branches: ["master"]
+
+jobs:
+  trivy-image-gate:
+    name: Trivy Image & Compose Gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate modified Compose files
+        shell: bash
+        run: |
+          set -euo pipefail
+          touch /dev/shm/infisical_env.txt
+          mapfile -t COMPOSE_FILES < <(git diff --name-only --diff-filter=AM "origin/${GITHUB_BASE_REF}...HEAD" -- 'stacks/**/compose.yaml' || true)
+          for f in "${COMPOSE_FILES[@]}"; do
+            echo "Validating $f"
+            docker compose -f "$f" config -q
+          done
+
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@v0.3.1
+
+      - name: Scan added or updated container images
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t IMAGES < <(
+            git diff -U0 "origin/${GITHUB_BASE_REF}...HEAD" -- 'stacks/**/compose.yaml' 'stacks/**/Dockerfile*' \
+              | grep -E '^\+[[:space:]]*(image:|FROM[[:space:]])' \
+              | grep -Ev '^\+[[:space:]]*#' \
+              | sed -E 's/^\+[[:space:]]*(image:[[:space:]]*|FROM[[:space:]]+(--platform=[^[:space:]]+[[:space:]]+)?)//; s/[[:space:]]+AS[[:space:]].*$//i; s/["'"'"']//g; s/[[:space:]]+$//' \
+              | sort -u || true
+          )
+
+          if [ "${#IMAGES[@]}" -eq 0 ]; then
+            echo "No image references changed."
+            exit 0
+          fi
+
+          for img in "${IMAGES[@]}"; do
+            echo "=== Scanning $img ==="
+            trivy image \
+              --ignore-unfixed \
+              --ignorefile stacks/dell-server/security/config/.trivyignore \
+              --severity CRITICAL,HIGH \
+              --scanners vuln \
+              --exit-code 1 \
+              "$img"
+          done
