@@ -146,7 +146,7 @@ services:
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
-    image: ghcr.io/music-assistant/server:2.10.4@sha256:37a9a2776e838a754c9f5b38c432567389952304e7cb8f6b44b6cd28043de6de
+    image: ghcr.io/music-assistant/server:2.10.16@sha256:438e425a7490754c6319e7fbacbbd409680922e22a10a991c6b4425101f9c3f6
     container_name: music_assistant
     mac_address: 02:42:0a:00:14:1c
     security_opt:
