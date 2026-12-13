@@ -59,7 +59,7 @@ services:
     # Source: https://github.com/tasmoadmin/tasmoadmin
     # Update cadence: Security patches within 48h, minor versions monthly
     # Last reviewed: 2026-09-11
-    image: ghcr.io/tasmoadmin/tasmoadmin:v5.0.0@sha256:459df5a79b7d4fbef52dc5aa04884ad917bcd6d94e359dfc5c6fd69205c2f471
+    image: ghcr.io/tasmoadmin/tasmoadmin:v5.1.2@sha256:c88e45c6776e24c8a4fbbfde774839eca51c38770f2dade0369c2186d5972899
     container_name: home-automation-tasmoadmin-1
     <<: *default-logging
     security_opt:
