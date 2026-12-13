@@ -278,7 +278,7 @@ services:
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
-    image: mumblevoip/mumble-server:v1.5.939@sha256:2373aaf071dfcea95b0d45bc2ddf6c10318674a313a7e4816e826e9ba4bca942
+    image: mumblevoip/mumble-server:v1.6.1001@sha256:5955fdc77ef9f34d078a21f4d109be36da2e52a986da750c731b86b724c76c32
     container_name: mumble-server
     mac_address: 02:42:0a:00:14:1f
     networks:
