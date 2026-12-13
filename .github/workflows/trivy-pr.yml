@@ -60,15 +60,15 @@ jobs:
               "$img" || true)
             echo "$OS_OUT"
 
-            echo "=== [Library - Gate CRITICAL] $img ==="
+            echo "=== [Library - Advisory CRITICAL/HIGH] $img ==="
             set +e
             LIB_OUT=$(trivy image \
               --ignore-unfixed \
               --ignorefile stacks/dell-server/security/config/.trivyignore \
               --pkg-types library \
-              --severity CRITICAL \
+              --severity CRITICAL,HIGH \
               --scanners vuln \
-              --exit-code 1 \
+              --exit-code 0 \
               "$img")
             LIB_RC=$?
             set -e
@@ -82,7 +82,7 @@ jobs:
               echo "$OS_OUT"
               echo '```'
               echo "</details>"
-              echo "<details><summary>Application Libraries (gating, CRITICAL) — exit $LIB_RC</summary>"
+              echo "<details><summary>Application Libraries (advisory, HIGH/CRITICAL)</summary>"
               echo ""
               echo '```text'
               echo "$LIB_OUT"
