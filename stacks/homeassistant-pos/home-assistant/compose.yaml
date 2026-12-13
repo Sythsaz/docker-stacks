@@ -212,7 +212,7 @@ services:
     # Source: https://docs.linuxserver.io/images/docker-grocy/
     # Update cadence: Security patches within 48h, minor versions monthly
     # Last reviewed: 2026-11-13
-    image: lscr.io/linuxserver/grocy:4.7.1@sha256:e4e34a0a84f407b1bcd2c3b6cd1999bf99bcad1defa8847adea7dc82a9cd6b8c
+    image: lscr.io/linuxserver/grocy:4.7.1@sha256:93975fb6e86b4580ed0306160e604ef32e05779ad4462175bbc28d6da88bef81
     container_name: grocy
     mac_address: 02:42:0a:00:14:45
     networks:
