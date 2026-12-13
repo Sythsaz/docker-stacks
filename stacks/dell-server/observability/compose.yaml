@@ -158,7 +158,7 @@ services:
       - "wud.watch=true"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: nicolargo/glances:latest-full
+    image: nicolargo/glances:latest-full@sha256:cba4ead5305e6fbfa1c40c2c048a5538649b26eacc383217f82b5af1997368dc
     container_name: glances
     restart: unless-stopped
     # ══════════════════════════════════════════════════════════
