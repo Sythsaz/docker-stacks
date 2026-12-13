@@ -61,7 +61,7 @@ services:
     # Source: https://hub.docker.com/r/rhasspy/wyoming-piper
     # Update cadence: Patch releases via WUD, minor/major manual review
     # Last reviewed: 2026-12-05
-    image: rhasspy/wyoming-piper:2.5.2@sha256:7d39aafac409c2b6b09d999ed04d84c311d632e558b35baa60fad6aac722af7a
+    image: rhasspy/wyoming-piper:2.5.5@sha256:9b15f47149d15cca372ab198bd7968b48489fde40e5908c906236f748f969839
     container_name: piper-stream
     mac_address: 02:42:0a:00:14:49
     <<: *default-logging
