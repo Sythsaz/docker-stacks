@@ -40,7 +40,7 @@ services:
     # Pin to exact patch version NEVER :latest for Tier 0 service
     # Source: https://github.com/dani-garcia/vaultwarden/releases
     # Registry: GHCR (primary, consistent with Authentik/TasmoAdmin stacks)
-    image: ghcr.io/dani-garcia/vaultwarden:1.37.3-alpine@sha256:9a905c5cf5df61bb827da3805e160170741c0b53b0c63bb07e1afd3d2e21b1c8
+    image: ghcr.io/dani-garcia/vaultwarden:1.37.5-alpine@sha256:bbe684a02d6b0db54256ff88eac9754f4519284a7b26314afc241fd7d0918191
 
     container_name: infrastructure-vaultwarden-1
 
