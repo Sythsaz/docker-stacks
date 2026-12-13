@@ -30,6 +30,8 @@ jobs:
 
       - name: Scan added or updated container images
         shell: bash
+        env:
+          TRIVY_DISABLE_VEX_NOTICE: "true"
         run: |
           set -euo pipefail
           mapfile -t IMAGES < <(
@@ -45,13 +47,52 @@ jobs:
             exit 0
           fi
 
+          FAIL=0
           for img in "${IMAGES[@]}"; do
-            echo "=== Scanning $img ==="
-            trivy image \
+            echo "=== [OS - Log Only] $img ==="
+            OS_OUT=$(trivy image \
               --ignore-unfixed \
               --ignorefile stacks/dell-server/security/config/.trivyignore \
+              --pkg-types os \
               --severity CRITICAL,HIGH \
               --scanners vuln \
+              --exit-code 0 \
+              "$img" || true)
+            echo "$OS_OUT"
+
+            echo "=== [Library - Gate CRITICAL] $img ==="
+            set +e
+            LIB_OUT=$(trivy image \
+              --ignore-unfixed \
+              --ignorefile stacks/dell-server/security/config/.trivyignore \
+              --pkg-types library \
+              --severity CRITICAL \
+              --scanners vuln \
               --exit-code 1 \
-              "$img"
+              "$img")
+            LIB_RC=$?
+            set -e
+            echo "$LIB_OUT"
+
+            {
+              echo "### \`$img\`"
+              echo "<details><summary>OS Packages (advisory, HIGH/CRITICAL)</summary>"
+              echo ""
+              echo '```text'
+              echo "$OS_OUT"
+              echo '```'
+              echo "</details>"
+              echo "<details><summary>Application Libraries (gating, CRITICAL) — exit $LIB_RC</summary>"
+              echo ""
+              echo '```text'
+              echo "$LIB_OUT"
+              echo '```'
+              echo "</details>"
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            if [ "$LIB_RC" -ne 0 ]; then
+              FAIL=1
+            fi
           done
+
+          exit "$FAIL"

@@ -135,7 +135,7 @@ services:
 
   trivy-init:
     profiles: ["scan"]
-    image: alpine:3.21
+    image: alpine:3.25
     container_name: trivy-init
     <<: *default-logging
     command: sh -c "chown -R 1000:1000 /cache /tmp_vol"
