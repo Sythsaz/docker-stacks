@@ -13,7 +13,7 @@ services:
       - "wud.trigger.type=discord"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: redis:7.2.4-alpine@sha256:c8bb255c3559b3e458766db810aa7b3c7af1235b204cfdb304e79ff388fe1a5a
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     container_name: infisical-redis
     <<: *default-logging
     command: sh -c "chown redis:redis /data && echo \"requirepass $$INFISICAL_REDIS_PASSWORD\" > /tmp/redis.conf && chown redis:redis /tmp/redis.conf && exec gosu redis redis-server /tmp/redis.conf"
