@@ -57,7 +57,7 @@ services:
   autoheal:
     labels:
       - "wud.watch=false"
-    image: willfarrell/autoheal:latest@sha256:68b15c9ac0dc393cf2353ed55f998c710a8355493bcdad038bf372592d956c76
+    image: willfarrell/autoheal:latest@sha256:be6b46e70fc0828856f3d349bc3edffc72bb917d984cf20a6f2d7e5831ae17ab
     container_name: autoheal
     <<: *default-logging
     security_opt:
