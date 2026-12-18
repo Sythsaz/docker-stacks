@@ -53,7 +53,7 @@ services:
       - "wud.watch=true"
       - "wud.trigger.type=discord"
       - "wud.watch.digest=true"
-    image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    image: mysql:8.4@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac
     <<: *default-logging
     security_opt:
       - no-new-privileges:true
