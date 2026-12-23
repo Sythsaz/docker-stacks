@@ -18,8 +18,8 @@ $ErrorActionPreference = 'Stop'
 $localBase = "$env:USERPROFILE\Docker\stacks"
 $sshKey = "$env:USERPROFILE\.ssh\id_ed25519"
 $domainMap = @{
-    "dell-server"       = @{ User = "hassio";  Host = "10.0.20.221";    RemoteBase = "/home/hassio/docker" }
-    "homeassistant-pos" = @{ User = "hassio";  Host = "10.0.20.222";    RemoteBase = "/home/hassio/docker" }
+    "dell-server"       = @{ User = "hassio"; Host = "10.0.20.221"; RemoteBase = "/home/hassio/docker" }
+    "homeassistant-pos" = @{ User = "hassio"; Host = "10.0.20.222"; RemoteBase = "/home/hassio/docker" }
     "Justice"           = @{ User = "jusparr"; Host = "100.79.211.101"; RemoteBase = "/home/jusparr/docker/stacks" }
 }
 
@@ -33,6 +33,43 @@ else { New-Item -ItemType Directory -Path $diffTempDir -Force | Out-Null }
 
 # Ensure BOM-less UTF-8 encoding for Linux compatibility in VS Code
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+function ConvertTo-CanonicalConfig {
+    param(
+        [string]$RawJson,
+        [string]$BaseDir,
+        [string]$SecTempDir = ""
+    )
+    $baseFwd = ($BaseDir -replace '\\', '/').TrimEnd('/') + '/'
+    $secFwd = if ($SecTempDir) { ($SecTempDir -replace '\\', '/').TrimEnd('/') + '/secrets/' } else { "" }
+
+    function Normalize-Node($Node) {
+        if ($null -eq $Node) { return $null }
+        if ($Node -is [string]) {
+            $sNorm = $Node -replace '\\', '/'
+            if ($secFwd -and $sNorm -imatch ('^' + [regex]::Escape($secFwd))) {
+                return $sNorm -ireplace ('^' + [regex]::Escape($secFwd)), '/dev/shm/'
+            }
+            if ($sNorm -imatch ('^' + [regex]::Escape($baseFwd))) {
+                return $sNorm -ireplace ('^' + [regex]::Escape($baseFwd)), './'
+            }
+            return $Node
+        }
+        if ($Node -is [System.Management.Automation.PSCustomObject]) {
+            $ordered = [ordered]@{}
+            foreach ($prop in ($Node.PSObject.Properties | Sort-Object Name)) {
+                $ordered[$prop.Name] = Normalize-Node $prop.Value
+            }
+            return $ordered
+        }
+        if ($Node -is [System.Collections.IList]) {
+            return , @($Node | ForEach-Object { Normalize-Node $_ })
+        }
+        return $Node
+    }
+
+    return (Normalize-Node ($RawJson | ConvertFrom-Json) | ConvertTo-Json -Depth 100)
+}
 
 $targetStacks = @()
 if ($Stack -contains 'all') {
@@ -89,7 +126,7 @@ foreach ($s in $targetStacks) {
         $composeContent = (Get-Content "$secTemp\compose.yaml" -Raw -Encoding UTF8) -replace '/dev/shm/([a-zA-Z0-9_.-]+)', './secrets/$1'
         [System.IO.File]::WriteAllText("$secTemp\compose.yaml", $composeContent, $utf8NoBom)
         
-        $localConfig = (docker compose -f "$secTemp\compose.yaml" config 2>$null) -join "`n"
+        $localConfig = (docker compose -f "$secTemp\compose.yaml" config --format json 2>$null) -join "`n"
 
         # Transfer to remote RAM disk for compilation (bypasses persistent storage)
         # Wrapped in try/finally to guarantee secret cleanup from /dev/shm on error
@@ -104,7 +141,7 @@ foreach ($s in $targetStacks) {
                 ssh @sshArgs "chmod 600 /dev/shm/$decName"
             }
 
-            $remoteConfig = (ssh @sshArgs "cd $remoteDir && docker compose config 2>/dev/null") -join "`n"
+            $remoteConfig = (ssh @sshArgs "cd $remoteDir && docker compose config --format json 2>/dev/null") -join "`n"
         }
         finally {
             # Guaranteed remote RAM disk cleanup — runs even on SSH/Docker errors
@@ -121,11 +158,6 @@ foreach ($s in $targetStacks) {
             Write-Host "  [ERROR] Compilation failed for $s." -ForegroundColor Red
             continue
         }
-
-        # Normalize local secret paths to match remote /dev/shm standard for diffing
-        $secTempFwd = ($secTemp -replace '\\', '/') + "/"
-        $secRegex = [regex]::Escape($secTempFwd + "secrets/")
-        $localConfig = $localConfig -replace "(?i)$secRegex", "/dev/shm/"
         
         # Override $localDir temporarily so Step 2 sanitization works seamlessly
         $localDir = $secTemp
@@ -133,8 +165,8 @@ foreach ($s in $targetStacks) {
     else {
         Write-Host "Compiling and evaluating drift for: $s" -ForegroundColor Cyan
         
-        $localConfig = (docker compose -f "$localDir\compose.yaml" config 2>$null) -join "`n"
-        $remoteConfig = (ssh @sshArgs "cd $remoteDir && docker compose config 2>/dev/null") -join "`n"
+        $localConfig = (docker compose -f "$localDir\compose.yaml" config --format json 2>$null) -join "`n"
+        $remoteConfig = (ssh @sshArgs "cd $remoteDir && docker compose config --format json 2>/dev/null") -join "`n"
         
         if ([string]::IsNullOrWhiteSpace($localConfig)) {
             Write-Host "  [ERROR] Local compilation failed for $s. Check syntax." -ForegroundColor Red
@@ -146,33 +178,22 @@ foreach ($s in $targetStacks) {
         }
     }
 
-    # 2. Sanitize absolute paths to relative paths FIRST
-    $localDirRegex = [regex]::Escape($localDir) + "[/\\]"
-    $localConfig = $localConfig -replace "(?i)$localDirRegex", "./"
-    
-    $remoteRegex = [regex]::Escape("$remoteDir/")
-    $remoteConfig = $remoteConfig -replace "(?i)$remoteRegex", "./"
+    $secDir = if ($s -eq "dell-server/security") { $secTemp } else { "" }
+    $normLocal = (ConvertTo-CanonicalConfig -RawJson $localConfig  -BaseDir $localDir  -SecTempDir $secDir) -replace "`r", ""
+    $normRemote = (ConvertTo-CanonicalConfig -RawJson $remoteConfig -BaseDir $remoteDir) -replace "`r", ""
 
-    # 3. Normalize remaining Windows backslashes to forward slashes ONLY in paths.
-    # By targeting backslashes preceded by "./", we safely preserve regex labels like \d
-    $localConfig = [regex]::Replace($localConfig, '(?<=\./[^\s""]*)\\', '/')
-
-    # Normalize line endings and whitespace to prevent false-positive cross-platform drift
-    $normLocal = ($localConfig -replace "`r", "").Trim()
-    $normRemote = ($remoteConfig -replace "`r", "").Trim()
-
-    # 4. Compare strictly. Only launch VS Code if drift is detected.
     if ($normLocal -ceq $normRemote) {
         Write-Host "  [SYNCED] No configuration drift detected." -ForegroundColor DarkGreen
     }
     else {
-        Write-Host "  [DRIFT DETECTED] Launching VS Code..." -ForegroundColor Yellow
+        $msg = if ($NoGui) { "  [DRIFT DETECTED]" } else { "  [DRIFT DETECTED] Launching VS Code..." }
+        Write-Host $msg -ForegroundColor Yellow
         $safeName = $s -replace '[/\\]', '-'
-        $localTemp = Join-Path $diffTempDir "local_$safeName.yaml"
-        $remoteTemp = Join-Path $diffTempDir "remote_$safeName.yaml"
+        $localTemp = Join-Path $diffTempDir "local_$safeName.json"
+        $remoteTemp = Join-Path $diffTempDir "remote_$safeName.json"
 
-        [System.IO.File]::WriteAllText($localTemp, $localConfig, $utf8NoBom)
-        [System.IO.File]::WriteAllText($remoteTemp, $remoteConfig, $utf8NoBom)
+        [System.IO.File]::WriteAllText($localTemp, $normLocal, $utf8NoBom)
+        [System.IO.File]::WriteAllText($remoteTemp, $normRemote, $utf8NoBom)
 
         if (-not $NoGui) {
             code --diff $localTemp $remoteTemp
