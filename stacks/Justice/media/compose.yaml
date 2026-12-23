@@ -12,7 +12,7 @@ services:
       - "wud.tag.include=^[a-f0-9]+-ls\\d+$$"
       - "wud.watch=true"
       - "wud.watch.digest=false"
-    image: 1activegeek/airconnect:1.12.5@sha256:3b1355acfe1d9f022118c6b205a3a688ac5fbefd7d91c41664fb27aff5220f52
+    image: 1activegeek/airconnect:1.12.8@sha256:5854049a7525baccbf71e9834ddcfc735ce6541193866155ee4797fd21f39d15
     container_name: aircast
     <<: *default-logging
     # ══════════════════════════════════════════════════════════
