@@ -201,7 +201,7 @@ services:
           pids: 100
 
   wud:
-    image: getwud/wud:9.10.1@sha256:82477ec824f85e9f40eb7040ead096eb38237c2a7f2d37b235b8fc2d7a4271f0
+    image: getwud/wud:9.11.0@sha256:0bf97794c41b29e186cfe9202900bc6da9c9e35680751d0621a6dc528d1bba4a
     security_opt:
       - no-new-privileges:true
     cap_drop:
