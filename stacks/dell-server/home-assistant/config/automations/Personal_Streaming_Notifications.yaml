@@ -15,24 +15,24 @@
   actions:
   - variables:
       live: >-
-        I''m now live! Playing {{ trigger.to_state.attributes.game }}, {{ trigger.to_state.attributes.title
-        }}
+        I'm now live! Playing {{ trigger.to_state.attributes.get('game', '') }},
+        {{ trigger.to_state.attributes.get('title', '') }}
   - action: notify.auto_from_ha
     metadata: {}
     data:
-      target: variables.discord_id
+      target: "{{ discord_id }}"
       title: Live Notification
       message: >-
         {{ live }}
       data:
         verify_ssl: true
         urls:
-          - https://twitch.tv/{{trigger.to_state.attributes.friendly_name }}
+          - https://twitch.tv/{{ trigger.to_state.attributes.get('friendly_name', 'sythsaz') }}
   - action: mastodon.post
     metadata: {}
     data:
       media_warning: false
-      config_entry_id: variables.mastodon_id
+      config_entry_id: "{{ mastodon_id }}"
       visibility: public
       status: >-
         {{ live }} https://twitch.tv/sythsaz #twitch #streamer #dog #hound

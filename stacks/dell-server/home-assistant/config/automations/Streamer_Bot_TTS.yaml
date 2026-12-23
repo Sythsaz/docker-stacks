@@ -8,11 +8,13 @@
     - PUT
     local_only: true
     webhook_id: !secret streamer_bot_tts_webhook_id
-  conditions: []
+  conditions:
+  - condition: template
+    value_template: "{{ trigger.json is mapping and (trigger.json.get('message', '') | string | trim | length > 0) }}"
   actions:
   - action: script.speak_var
     metadata: {}
     data:
-      speak_var: '{{ trigger.json.message }}'
-  mode: parallel
+      speak_var: "{{ trigger.json.get('message', '') | string | trim }}"
+  mode: queued
   max: 10

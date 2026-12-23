@@ -51,7 +51,7 @@
     - sensor.projektdyad
     from: offline
     to: streaming
-    id: 08
+    id: '08'
   - trigger: state
     entity_id:
     - sensor.vampyreneko93
@@ -163,23 +163,23 @@
       bypass: false
       cache: false
       speak_var: >-
-        {{ trigger.to_state.attributes.friendly_name }} is now live. Currently
-        playing {{ trigger.to_state.attributes.game }}, {{ (trigger.to_state.attributes.title.split('!')[0])
-        }}.
+        {{ trigger.to_state.attributes.get('friendly_name', '') }} is now live. Currently
+        playing {{ trigger.to_state.attributes.get('game', 'a game') }},
+        {{ (trigger.to_state.attributes.get('title', '') | string).split('!')[0] }}.
   - action: notify.auto_from_ha
     metadata: {}
     data:
       target: !secret discord_updates_id
       message: >-
-        {{ trigger.to_state.attributes.friendly_name }} is now live! Currently
-        playing {{ trigger.to_state.attributes.game }}, Titled '{{ trigger.to_state.attributes.title
-        }}' https://twitch.tv/{{ trigger.to_state.attributes.friendly_name }}
+        {{ trigger.to_state.attributes.get('friendly_name', '') }} is now live! Currently
+        playing {{ trigger.to_state.attributes.get('game', 'a game') }}, Titled '{{ trigger.to_state.attributes.get('title', '')
+        }}' https://twitch.tv/{{ trigger.to_state.attributes.get('friendly_name', '') }}
     enabled: true
   - action: rest_command.twitter_laptop
     data_template:
       message: >-
-        twitch: {{ trigger.to_state.attributes.friendly_name }} is now live!
-        Currently playing {{ trigger.to_state.attributes.game }}, Titled '{{ trigger.to_state.attributes.title
+        twitch: {{ trigger.to_state.attributes.get('friendly_name', '') }} is now live!
+        Currently playing {{ trigger.to_state.attributes.get('game', 'a game') }}, Titled '{{ trigger.to_state.attributes.get('title', '')
         }}.'
     response_variable: laptop_response
     enabled: false
@@ -190,9 +190,9 @@
       cache: false
       media_player_entity_id: media_player.speakers
       message: >-
-        {{ trigger.to_state.attributes.friendly_name }} is now live. Currently
-        playing {{ trigger.to_state.attributes.game }}, {{ (trigger.to_state.attributes.title.split('!')[0])
-        }}.
+        {{ trigger.to_state.attributes.get('friendly_name', '') }} is now live. Currently
+        playing {{ trigger.to_state.attributes.get('game', 'a game') }},
+        {{ (trigger.to_state.attributes.get('title', '') | string).split('!')[0] }}.
     target:
       entity_id: tts.piper
     enabled: false
