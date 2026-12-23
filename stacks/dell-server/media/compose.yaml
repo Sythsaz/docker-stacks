@@ -199,7 +199,7 @@ services:
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
     logging: *id001
-    image: 1activegeek/airconnect:1.12.5@sha256:3b1355acfe1d9f022118c6b205a3a688ac5fbefd7d91c41664fb27aff5220f52
+    image: 1activegeek/airconnect:1.12.8@sha256:5854049a7525baccbf71e9834ddcfc735ce6541193866155ee4797fd21f39d15
     container_name: aircast
     mac_address: 02:42:0a:00:14:1d
     networks:
