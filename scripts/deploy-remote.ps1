@@ -315,7 +315,7 @@ if ($LASTEXITCODE -ne 0) { throw "Failed to create remote directory $remoteStack
 
 Write-Host "Copying files via SCP..."
 if ($stackItems.Count -gt 0) {
-    $scpArgs = @("-i", $sshKey, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-r")
+    $scpArgs = @("-i", $sshKey, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-r", "-q")
     $scpArgs += $stackItems | ForEach-Object { "$($_.FullName)" }
     $scpArgs += "${sshTarget}:${remoteStackPath}/"
     & scp @scpArgs
@@ -323,8 +323,8 @@ if ($stackItems.Count -gt 0) {
 }
 
 if ($isHomeAssistant) {
-    $keyCheck = ssh @sshArgs "test -f `"${remoteStackPath}/config/.ssh/id_ed25519`" && echo 1 || echo 0"
-    if ($keyCheck -ne "1") {
+    ssh @sshArgs "test -f `"${remoteStackPath}/config/.ssh/id_ed25519`""
+    if ($LASTEXITCODE -ne 0) {
         Write-Host "Injecting deployment SSH key into Home Assistant container..." -ForegroundColor Magenta
         ssh @sshArgs "mkdir -p `"${remoteStackPath}/config/.ssh`""
         $scpArgsKey = @("-i", $sshKey, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-q")
