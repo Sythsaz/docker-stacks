@@ -13,7 +13,7 @@ services:
       - "wud.watch=true"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: portainer/portainer-ce:2.45.5-alpine@sha256:13fb836e0372a1bcd9348b2cb4a41bc4e6953185835feaba69f86f9b533ac01b
+    image: portainer/portainer-ce:2.45.6-alpine@sha256:d4fe5776d6533a970152f7c35c3d1496ee89a8c0f61bddf1d631a150431008a7
     container_name: portainer
     restart: always
     healthcheck:
