@@ -45,6 +45,7 @@ services:
       - ./config/pyscript:/config/pyscript:ro
       - ./config/python_scripts:/config/python_scripts:ro
       - ./config/templates:/config/templates:ro
+      - ./config/packages:/config/packages:ro
       - ./config/secrets.yaml:/config/secrets.yaml:ro
       - /run/dbus:/run/dbus:ro
       - postgres_socket:/var/run/postgresql

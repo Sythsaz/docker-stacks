@@ -29,6 +29,7 @@ recorder:
     #entities:
 
 homeassistant:
+  packages: !include_dir_named packages
   allowlist_external_dirs:
     - '/config'
     - '/config/www'

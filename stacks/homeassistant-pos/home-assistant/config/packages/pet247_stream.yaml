@@ -1,0 +1,418 @@
+# ==============================================================================
+# Home Assistant 2026.12.0 Package: 24/7 Landscape Pet Stream (10.0.1.223:5961)
+# Mounted at /config/packages/pet247_stream.yaml
+# Requires: `packages: !include_dir_named packages` under `homeassistant:`
+# ==============================================================================
+
+rest:
+  - resource: http://10.0.1.223:5961/api/health/247
+    scan_interval: 30
+    timeout: 8
+    sensor:
+      - name: "Pet Stream 24/7 Status"
+        unique_id: pet_stream_247_status
+        value_template: >-
+          {% if value_json is not mapping %}unknown
+          {% elif not value_json.get('obs_online', false) %}obs_offline
+          {% elif value_json.get('obs_streaming', false) %}streaming
+          {% else %}offline{% endif %}
+        json_attributes:
+          - enabled
+          - justice_remote_control_enabled
+          - justice_auto_unlock_on_stream_end
+          - justice_last_action
+          - output_format
+          - obs_online
+          - obs_streaming
+          - active_scene
+          - active_pet_cam
+          - stream_uptime_sec
+          - next_cutover_sec
+          - dropped_frames_pct
+          - mics_muted
+          - mics_verified
+          - music_playing
+          - pii_enabled
+          - night_window_active
+          - night_tts_muted
+          - unattended_safety
+          - in_fallback_scene
+          - cutover_count
+          - failover_count
+          - obs_rss_mb
+          - disk_free_gb
+          - huawei_battery_pct
+          - huawei_temp_c
+          - huawei_charging
+          - huawei_broadcasting
+          - alerts
+
+template:
+  - switch:
+      - name: "Pet 24/7 Mode"
+        unique_id: pet_247_mode_switch
+        icon: mdi:paw
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}" # PET247_JUSTICE_GATED_AVAIL
+        state: "{{ state_attr('sensor.pet_stream_24_7_status', 'enabled') == true }}"
+        turn_on:
+          - action: rest_command.pet247_enable
+          - delay:
+              seconds: 1
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pet_stream_24_7_status
+        turn_off:
+          - action: rest_command.pet247_disable
+          - delay:
+              seconds: 1
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pet_stream_24_7_status
+# BEGIN_OWNER_ONLY_JUSTICE_GATE
+      - name: "Pet 24/7 Allow Justice Remote Control"
+        unique_id: pet_247_allow_justice_control
+        icon: mdi:shield-account
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}"
+        state: "{{ state_attr('sensor.pet_stream_24_7_status', 'justice_remote_control_enabled') == true }}"
+        turn_on:
+          - action: rest_command.pet247_justice_allow
+          - delay:
+              seconds: 1
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pet_stream_24_7_status
+        turn_off:
+          - action: rest_command.pet247_justice_deny
+          - delay:
+              seconds: 1
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pet_stream_24_7_status
+# END_OWNER_ONLY_JUSTICE_GATE
+
+      - name: "Pet 24/7 PII Concealment"
+        unique_id: pet_247_pii_concealment_switch
+        icon: mdi:eye-off
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}" # PET247_JUSTICE_GATED_AVAIL
+        state: "{{ state_attr('sensor.pet_stream_24_7_status', 'pii_enabled') == true }}"
+        turn_on:
+          - action: rest_command.pet247_pii_on
+          - delay:
+              seconds: 1
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pet_stream_24_7_status
+        turn_off:
+          - action: rest_command.pet247_pii_off
+          - delay:
+              seconds: 1
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pet_stream_24_7_status
+
+  - button:
+      - name: "Pet 24/7 Next Camera"
+        unique_id: pet_247_next_camera_button
+        icon: mdi:camera-switch
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}" # PET247_JUSTICE_GATED_AVAIL
+        press:
+          - action: rest_command.pet247_failover_next
+          - delay:
+              seconds: 1
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pet_stream_24_7_status
+
+      - name: "Pet 24/7 Cutover Now"
+        unique_id: pet_247_cutover_now_button
+        icon: mdi:restart
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}" # PET247_JUSTICE_GATED_AVAIL
+        press:
+          - action: rest_command.pet247_cutover_now
+          - delay:
+              seconds: 2
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pet_stream_24_7_status
+
+      - name: "Pet 24/7 Enforce Mutes"
+        unique_id: pet_247_enforce_mutes_button
+        icon: mdi:microphone-off
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}" # PET247_JUSTICE_GATED_AVAIL
+        press:
+          - action: rest_command.pet247_enforce_mutes
+          - delay:
+              seconds: 1
+          - action: homeassistant.update_entity
+            target:
+              entity_id: sensor.pet_stream_24_7_status
+
+  - sensor:
+      - name: "Pet 24/7 OBS Memory"
+        unique_id: pet_247_obs_memory
+        device_class: data_size
+        state_class: measurement
+        unit_of_measurement: MB
+        availability: "{{ state_attr('sensor.pet_stream_24_7_status', 'obs_rss_mb') is number }}"
+        state: "{{ state_attr('sensor.pet_stream_24_7_status', 'obs_rss_mb') | float(0) | round(1) }}"
+
+      - name: "Pet 24/7 Disk Free"
+        unique_id: pet_247_disk_free
+        device_class: data_size
+        state_class: measurement
+        unit_of_measurement: GB
+        availability: "{{ state_attr('sensor.pet_stream_24_7_status', 'disk_free_gb') is number }}"
+        state: "{{ state_attr('sensor.pet_stream_24_7_status', 'disk_free_gb') | float(0) | round(2) }}"
+
+      - name: "Pet 24/7 Stream Uptime"
+        unique_id: pet_247_stream_uptime
+        device_class: duration
+        state_class: measurement
+        unit_of_measurement: s
+        availability: "{{ state_attr('sensor.pet_stream_24_7_status', 'stream_uptime_sec') is number }}"
+        state: "{{ state_attr('sensor.pet_stream_24_7_status', 'stream_uptime_sec') | int(0) }}"
+
+      - name: "Pet 24/7 Dropped Frames"
+        unique_id: pet_247_dropped_frames
+        state_class: measurement
+        unit_of_measurement: "%"
+        availability: "{{ state_attr('sensor.pet_stream_24_7_status', 'dropped_frames_pct') is number }}"
+        state: "{{ state_attr('sensor.pet_stream_24_7_status', 'dropped_frames_pct') | float(0) | round(2) }}"
+
+      - name: "Pet 24/7 Huawei Battery"
+        unique_id: pet_247_huawei_battery
+        device_class: battery
+        state_class: measurement
+        unit_of_measurement: "%"
+        availability: "{{ state_attr('sensor.pet_stream_24_7_status', 'huawei_battery_pct') is number }}"
+        state: "{{ state_attr('sensor.pet_stream_24_7_status', 'huawei_battery_pct') | int(0) }}"
+
+      - name: "Pet 24/7 Huawei Temperature"
+        unique_id: pet_247_huawei_temperature
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        availability: "{{ state_attr('sensor.pet_stream_24_7_status', 'huawei_temp_c') is number }}"
+        state: "{{ state_attr('sensor.pet_stream_24_7_status', 'huawei_temp_c') | float(0) | round(1) }}"
+
+  - binary_sensor:
+      - name: "Pet 24/7 Stream Down"
+        unique_id: pet_247_stream_down
+        device_class: problem
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}"
+        state: >-
+          {{ state_attr('sensor.pet_stream_24_7_status', 'enabled') == true
+             and states('sensor.pet_stream_24_7_status') != 'streaming' }}
+
+      - name: "Pet 24/7 All Cameras Offline"
+        unique_id: pet_247_all_cams_offline
+        device_class: problem
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}"
+        state: >-
+          {{ 'all_cameras_offline' in (state_attr('sensor.pet_stream_24_7_status', 'alerts') or []) }}
+
+      - name: "Pet 24/7 Mic Hot Alert"
+        unique_id: pet_247_mic_hot_alert
+        device_class: safety
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}"
+        state: >-
+          {{ state_attr('sensor.pet_stream_24_7_status', 'enabled') == true
+             and state_attr('sensor.pet_stream_24_7_status', 'mics_verified') == true
+             and state_attr('sensor.pet_stream_24_7_status', 'mics_muted') == false }}
+
+      - name: "Pet 24/7 Disk Low"
+        unique_id: pet_247_disk_low
+        device_class: problem
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}"
+        state: >-
+          {{ 'disk_low' in (state_attr('sensor.pet_stream_24_7_status', 'alerts') or []) }}
+
+      - name: "Pet 24/7 OBS Memory High"
+        unique_id: pet_247_obs_rss_high
+        device_class: problem
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}"
+        state: >-
+          {{ 'obs_rss_high' in (state_attr('sensor.pet_stream_24_7_status', 'alerts') or []) }}
+
+      - name: "Pet 24/7 Huawei Alert"
+        unique_id: pet_247_huawei_alert
+        device_class: problem
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}"
+        state: >-
+          {{ 'huawei_thermal_high' in (state_attr('sensor.pet_stream_24_7_status', 'alerts') or []) or
+             'huawei_battery_low' in (state_attr('sensor.pet_stream_24_7_status', 'alerts') or []) }}
+
+      - name: "Pet 24/7 Justice Control Unlocked"
+        unique_id: pet_247_justice_control_unlocked
+        icon: mdi:shield-account
+        availability: "{{ states('sensor.pet_stream_24_7_status') not in ('unknown', 'unavailable') }}"
+        state: "{{ state_attr('sensor.pet_stream_24_7_status', 'justice_remote_control_enabled') == true }}"
+
+rest_command:
+  pet247_enable:
+    url: http://10.0.1.223:5961/api/pet247/toggle
+    method: POST
+    content_type: application/json
+    payload: '{"enabled": true}'
+
+  pet247_disable:
+    url: http://10.0.1.223:5961/api/pet247/toggle
+    method: POST
+    content_type: application/json
+    payload: '{"enabled": false}'
+
+  pet247_cutover_now:
+    url: http://10.0.1.223:5961/api/pet247/action
+    method: POST
+    timeout: 30
+    content_type: application/json
+    payload: '{"action": "cutover_now"}'
+
+  pet247_failover_next:
+    url: http://10.0.1.223:5961/api/pet247/action
+    method: POST
+    content_type: application/json
+    payload: '{"action": "failover_next"}'
+
+  pet247_enforce_mutes:
+    url: http://10.0.1.223:5961/api/pet247/action
+    method: POST
+    content_type: application/json
+    payload: '{"action": "enforce_mutes"}'
+
+  pet247_pii_on:
+    url: http://10.0.1.223:5961/api/obs/trigger
+    method: POST
+    content_type: application/json
+    payload: '{"action": "enable_pii_concealment", "params": {"policy": "block"}}'
+
+  pet247_pii_off:
+    url: http://10.0.1.223:5961/api/obs/trigger
+    method: POST
+    content_type: application/json
+    payload: '{"action": "disable_pii_concealment"}'
+# BEGIN_OWNER_ONLY_JUSTICE_GATE
+  pet247_justice_allow:
+    url: http://10.0.1.223:5961/api/pet247/justice-access
+    method: POST
+    content_type: application/json
+    payload: '{"enabled": true}'
+
+  pet247_justice_deny:
+    url: http://10.0.1.223:5961/api/pet247/justice-access
+    method: POST
+    content_type: application/json
+    payload: '{"enabled": false}'
+# END_OWNER_ONLY_JUSTICE_GATE
+
+automation:
+# BEGIN_OWNER_ONLY_JUSTICE_GATE
+  - id: pet247_auto_remute_hot_mic
+    alias: "Pet 24/7 — Auto-Remute Hot Mic & Notify"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.pet_24_7_mic_hot_alert
+        to: "on"
+        for: "00:00:15"
+    actions:
+      - action: rest_command.pet247_enforce_mutes
+      - action: persistent_notification.create
+        data:
+          title: "24/7 Pet Stream — Mic Unmuted!"
+          message: "A stream mic was detected unmuted during 24/7 Pet Mode. Auto-remute sent."
+# END_OWNER_ONLY_JUSTICE_GATE
+
+  - id: pet247_stream_down_alert
+    alias: "Pet 24/7 — Stream Down Alert"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.pet_24_7_stream_down
+        to: "on"
+        for: "00:02:00"
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "24/7 Pet Stream Offline (>2m)"
+          message: >-
+            Status: {{ states('sensor.pet_stream_24_7_status') }},
+            Alerts: {{ state_attr('sensor.pet_stream_24_7_status', 'alerts') }}.
+
+  - id: pet247_all_cams_offline_alert
+    alias: "Pet 24/7 — All Cameras Offline Alert"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.pet_24_7_all_cameras_offline
+        to: "on"
+        for: "00:01:00"
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "24/7 Pet Stream — All Cameras Offline"
+          message: "No eligible pet cameras are online; OBS switched to fallback scene."
+
+  - id: pet247_disk_or_rss_alert
+    alias: "Pet 24/7 — Disk Low or OBS Memory High"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.pet_24_7_disk_low
+          - binary_sensor.pet_24_7_obs_memory_high
+        to: "on"
+        for: "00:02:00"
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "24/7 Pet Stream — Host Resource Warning"
+          message: >-
+            OBS RSS: {{ state_attr('sensor.pet_stream_24_7_status', 'obs_rss_mb') }} MB |
+            Disk Free: {{ state_attr('sensor.pet_stream_24_7_status', 'disk_free_gb') }} GB.
+
+  - id: pet247_huawei_hardware_alert
+    alias: "Pet 24/7 — Huawei Battery or Thermal Warning"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.pet_24_7_huawei_alert
+        to: "on"
+        for: "00:01:00"
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "24/7 Pet Stream — Huawei GR5 Warning"
+          message: >-
+            Huawei GR5 Battery: {{ state_attr('sensor.pet_stream_24_7_status', 'huawei_battery_pct') }}% |
+            Temp: {{ state_attr('sensor.pet_stream_24_7_status', 'huawei_temp_c') }}°C.
+
+  # Optional Template — S9+ Smart-Plug Battery Charge Cycler (45%–80%)
+  # Replace sensor.s9_battery_level and switch.s9_charger_plug with your real entity IDs and uncomment:
+  # - id: pet247_s9_battery_guard
+  #   alias: "Pet 24/7 — S9+ Smart Plug Charge Guard (45-80%)"
+  #   triggers:
+  #     - trigger: numeric_state
+  #       entity_id: sensor.s9_battery_level
+  #       above: 80
+  #       id: cutoff
+  #     - trigger: numeric_state
+  #       entity_id: sensor.s9_battery_level
+  #       below: 45
+  #       id: resume
+  #   actions:
+  #     - choose:
+  #         - conditions:
+  #             - condition: trigger
+  #               id: cutoff
+  #           sequence:
+  #             - action: switch.turn_off
+  #               target:
+  #                 entity_id: switch.s9_charger_plug
+  #         - conditions:
+  #             - condition: trigger
+  #               id: resume
+  #           sequence:
+  #             - action: switch.turn_on
+  #               target:
+  #                 entity_id: switch.s9_charger_plug
