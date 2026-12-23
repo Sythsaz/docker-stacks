@@ -260,6 +260,14 @@ rest_command:
           content-type: "application/json"
       payload: '{"command":"sendMessage","params":["{{ chat_id }}", "{{ message }}"]}'
 
+  clear_justice_alert:
+      url: "http://100.79.211.101:8123/api/webhook/fleet_alert"
+      method: post
+      headers:
+          content-type: "application/json"
+      payload: '{"severity":"RESOLVED","tag":"{{ metric }}","notification_id":"fleet_{{ metric }}"}'
+      timeout: 5
+
 python_script:
 
 pyscript:

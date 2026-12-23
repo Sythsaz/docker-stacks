@@ -101,6 +101,7 @@ services:
       POSTGRES_USER: hassio
       POSTGRES_DB: homeassistant
       POSTGRES_PASSWORD: ${PG_PASSWORD}
+    shm_size: 512m
     command: >
       postgres
       -c 'max_connections=100'
@@ -125,12 +126,12 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 1536M
           cpus: '1.0'
           pids: 200
         reservations:
-          memory: 256M
-          cpus: '1.0'
+          memory: 512M
+          cpus: '0.5'
 
   esphome:
     labels:
@@ -148,10 +149,6 @@ services:
     environment:
       TZ: America/Edmonton
     restart: unless-stopped
-    # HOST NETWORK JUSTIFICATION:
-    # Service: ESPHome
-    # Reason: Requires raw mDNS/UDP broadcast access to discover 
-    #         new unprovisioned ESP microcontroller boards on the LAN.
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:6052"]
       interval: 15s
