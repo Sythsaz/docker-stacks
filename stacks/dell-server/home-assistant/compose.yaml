@@ -76,7 +76,7 @@ services:
       - "wud.trigger.type=discord"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: postgres:16.4-alpine@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c
+    image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     container_name: homeassistant-db
     <<: *default-logging
     user: "70:70"
