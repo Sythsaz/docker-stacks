@@ -45,7 +45,10 @@ for image in $IMAGES; do
             # Extract summary (top 5 unique vulnerabilities)
             SUMMARY=$(jq -r '[.Results[]? | .Vulnerabilities[]? | "- \(.VulnerabilityID) (\(.Severity)): \(.PkgName)"] | unique | .[0:5] | join("\n")' /tmp/result.json)
             
-            REPORT_PAYLOAD="${REPORT_PAYLOAD}\n**${image}** has ${VULN_COUNT} actionable vulnerabilities:\n${SUMMARY}\n"
+            REPORT_PAYLOAD="${REPORT_PAYLOAD}
+**${image}** has ${VULN_COUNT} actionable vulnerabilities:
+${SUMMARY}
+"
 
             # Generate HTML report ONLY for vulnerable images
             # Replace both '/' and ':' with '_' for safe web/windows file names
@@ -76,14 +79,69 @@ done
 
 if [ "$TOTAL_VULNS" -gt 0 ]; then
     echo "Found $TOTAL_VULNS actionable vulnerabilities. Compiling report..."
-    
-    # Construct Discord Webhook JSON payload safely
-    JSON_PAYLOAD=$(jq -n --arg content "🚨 **Trivy Security Scan Alert** 🚨\nFound **${TOTAL_VULNS}** high/critical vulnerabilities with available fixes in running containers.\n${REPORT_PAYLOAD}" '{content: $content}')
-    
+
     if [ -n "$WEBHOOK_URL" ] && [ "$WEBHOOK_URL" != "null" ]; then
         echo "Sending notification via Infisical-injected webhook..."
-        curl -s -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$WEBHOOK_URL"
-        echo "Webhook sent."
+        FULL_MSG="🚨 **Trivy Security Scan Alert** 🚨
+Found **${TOTAL_VULNS}** high/critical vulnerabilities with available fixes in running containers.
+${REPORT_PAYLOAD}"
+        MAX_CHUNK_CHARS=1900
+        MAX_CHUNKS=5
+        TRUNC_NOTE="... (truncated — see /report/*_trivy-report.html for full details)"
+
+        CHUNKS=()
+        CUR=""
+        TRUNCATED=0
+        while IFS= read -r line; do
+            # Hard-cap any single unusually long line so a chunk never exceeds Discord limits
+            if [ "${#line}" -gt "$MAX_CHUNK_CHARS" ]; then
+                line="${line:0:$((MAX_CHUNK_CHARS - 3))}..."
+            fi
+            if [ -z "$CUR" ]; then
+                CUR="$line"
+            elif [ "$(( ${#CUR} + 1 + ${#line} ))" -le "$MAX_CHUNK_CHARS" ]; then
+                CUR="${CUR}
+${line}"
+            else
+                if [ "${#CHUNKS[@]}" -ge "$((MAX_CHUNKS - 1))" ]; then
+                    TRUNCATED=1
+                    break
+                fi
+                CHUNKS+=("$CUR")
+                CUR="$line"
+            fi
+        done <<< "$FULL_MSG"
+
+        if [ "$TRUNCATED" -eq 1 ]; then
+            if [ "$(( ${#CUR} + 1 + ${#TRUNC_NOTE} ))" -gt 1950 ]; then
+                CUR="${CUR:0:$((1950 - 1 - ${#TRUNC_NOTE}))}"
+            fi
+            CUR="${CUR}
+${TRUNC_NOTE}"
+        fi
+        [ -n "$CUR" ] && CHUNKS+=("$CUR")
+
+        WEBHOOK_FAILED=0
+        CHUNK_IDX=0
+        for chunk in "${CHUNKS[@]}"; do
+            CHUNK_IDX=$((CHUNK_IDX + 1))
+            JSON_PAYLOAD=$(jq -n --arg content "$chunk" '{content: $content}')
+            RESP=$(curl -sS -w "\n%{http_code}" -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$WEBHOOK_URL" || printf '\n000')
+            HTTP_CODE=$(printf '%s\n' "$RESP" | tail -n 1)
+            RESP_BODY=$(printf '%s\n' "$RESP" | sed '$d')
+            if [[ "$HTTP_CODE" =~ ^2[0-9]{2}$ ]]; then
+                echo "Webhook chunk ${CHUNK_IDX}/${#CHUNKS[@]} sent (HTTP ${HTTP_CODE})."
+            else
+                echo "[ERROR] Discord webhook chunk ${CHUNK_IDX}/${#CHUNKS[@]} returned HTTP ${HTTP_CODE}: ${RESP_BODY}" >&2
+                WEBHOOK_FAILED=1
+            fi
+            if [ "$CHUNK_IDX" -lt "${#CHUNKS[@]}" ]; then
+                sleep 1
+            fi
+        done
+        if [ "$WEBHOOK_FAILED" -ne 0 ]; then
+            exit 1
+        fi
     else
         echo "Warning: DISCORD_WEBHOOK_URL is not set or empty. Cannot send Discord notification."
     fi
