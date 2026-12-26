@@ -13,7 +13,7 @@ services:
       - "wud.watch=true"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: ghcr.io/goauthentik/server:2026.8.2@sha256:ff8489a5af4f4fe415ffd180a8e3c10b120bc2592d13d79dac050d977f7b9ecd
+    image: ghcr.io/goauthentik/server:2026.11.1@sha256:14657b22a2a406c7f33bf4884c6bef5ae69ac328fd9e8df183adccd9b28f1c9d
     container_name: infrastructure-authentik-server-1
     mac_address: 02:42:0a:00:14:15
     <<: *default-logging
@@ -83,7 +83,7 @@ services:
       - "wud.watch=true"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: ghcr.io/goauthentik/server:2026.8.2@sha256:ff8489a5af4f4fe415ffd180a8e3c10b120bc2592d13d79dac050d977f7b9ecd
+    image: ghcr.io/goauthentik/server:2026.11.1@sha256:14657b22a2a406c7f33bf4884c6bef5ae69ac328fd9e8df183adccd9b28f1c9d
     container_name: infrastructure-authentik-worker-1
     mac_address: 02:42:0a:00:14:24
     <<: *default-logging
@@ -240,7 +240,7 @@ services:
       - "wud.watch=true"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: ghcr.io/goauthentik/proxy:2026.8.2@sha256:b76e672ad76cbdb30705f242422bec47df903fe9568fac207ba23e9d8713c59e
+    image: ghcr.io/goauthentik/proxy:2026.11.1@sha256:a6a7097b461c4ce4823363e0bd246352a1278edda66bf905d8aaf91e946bc90b
     container_name: infrastructure-authentik-proxy-1
     mac_address: 02:42:0a:00:14:20
     <<: *default-logging
@@ -288,7 +288,7 @@ services:
       - "wud.watch=true"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: ghcr.io/goauthentik/ldap:2026.8.2@sha256:570e7663175195b46c9bbf0a22598be533fd1317ef1a97050dd27ba8228de850
+    image: ghcr.io/goauthentik/ldap:2026.11.1@sha256:883a8de66da87649d1332c57546cfe3d9d05c6bf0e6c76d1e961f70e1c8c4b61
     container_name: infrastructure-authentik-ldap-1
     mac_address: 02:42:0a:00:14:21
     <<: *default-logging
@@ -335,7 +335,7 @@ services:
       - "wud.watch=true"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: ghcr.io/goauthentik/radius:2026.8.2@sha256:0a2c0b45d4e5b1af7976d2ff03830e9d28b29465a49400f4fcddde7c2c9551af
+    image: ghcr.io/goauthentik/radius:2026.11.1@sha256:dd6f595d0034a391be948a30181e3fe918cd8b64e464f5d1eff0bb063893177a
     container_name: infrastructure-authentik-radius-1
     mac_address: 02:42:0a:00:14:22
     <<: *default-logging
