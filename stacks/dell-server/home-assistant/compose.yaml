@@ -271,7 +271,7 @@ services:
       TZ: America/Edmonton
     volumes:
       - /home/hassio/home_assistant/whisper_data:/data
-    command: --model distil-large-v3
+    command: --model distil-large-v3 --compute-type int8
     restart: unless-stopped
     networks:
       vlan20_servers:
