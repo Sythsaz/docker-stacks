@@ -122,6 +122,7 @@ services:
       - ./config/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
       - ./config/opcache.ini:/usr/local/etc/php/conf.d/opcache.ini:ro
       - ./config/php-security.ini:/usr/local/etc/php/conf.d/php-security.ini:ro
+      - ./config/mpm_prefork.conf:/etc/apache2/mods-available/mpm_prefork.conf:ro
     restart: unless-stopped
     networks:
       db-net:
