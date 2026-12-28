@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Visually diffs compiled local vs remote Docker compose stacks using VS Code.
     Sanitizes absolute path expansions, cross-OS line endings, and path separators

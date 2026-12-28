@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Gaming/streaming mode — pause or resume local Docker stacks.
 .DESCRIPTION
