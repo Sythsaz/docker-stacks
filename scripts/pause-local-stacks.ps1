@@ -74,28 +74,44 @@ if ($LASTEXITCODE -ne 0) {
     return
 }
 
+$stackErrors = [System.Collections.Generic.List[string]]::new()
+
 foreach ($stack in $toPause) {
     $composeFile = Join-Path $baseDir "$stack\compose.yaml"
-    if (Test-Path $composeFile) {
+    if (Test-Path -LiteralPath $composeFile) {
         $running = @(& docker compose -f $composeFile ps --status running -q 2>$null | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
         if ($running.Count -gt 0 -and $PSCmdlet.ShouldProcess($stack, "Pause")) {
             Write-Host "  ⏸  Pausing: $stack" -ForegroundColor Yellow
             & docker compose -f $composeFile pause 2>&1
-            if ($LASTEXITCODE -ne 0) { throw "Failed pausing stack $stack (exit $LASTEXITCODE)" }
+            if ($LASTEXITCODE -ne 0) {
+                $errMsg = "Failed pausing stack $stack (exit $LASTEXITCODE)"
+                Write-Warning $errMsg
+                $stackErrors.Add($errMsg)
+            }
         }
     }
 }
 
 foreach ($stack in $toResume) {
     $composeFile = Join-Path $baseDir "$stack\compose.yaml"
-    if (Test-Path $composeFile) {
+    if (Test-Path -LiteralPath $composeFile) {
         $paused = @(& docker compose -f $composeFile ps --status paused -q 2>$null | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
         if ($paused.Count -gt 0 -and $PSCmdlet.ShouldProcess($stack, "Resume")) {
             Write-Host "  ▶  Resuming: $stack" -ForegroundColor Green
             & docker compose -f $composeFile unpause 2>&1
-            if ($LASTEXITCODE -ne 0) { throw "Failed unpausing stack $stack (exit $LASTEXITCODE)" }
+            if ($LASTEXITCODE -ne 0) {
+                $errMsg = "Failed unpausing stack $stack (exit $LASTEXITCODE)"
+                Write-Warning $errMsg
+                $stackErrors.Add($errMsg)
+            }
         }
     }
+}
+
+if ($stackErrors.Count -gt 0) {
+    $joined = $stackErrors -join "; "
+    Write-ModeLog "[ERROR] Local Docker stack mode [$Mode] encountered errors: $joined"
+    throw $joined
 }
 
 Write-ModeLog "[MODE_CHANGE] Local Docker stack mode adjusted to: $Mode"
