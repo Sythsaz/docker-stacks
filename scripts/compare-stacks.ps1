@@ -28,7 +28,7 @@ $env:SOPS_AGE_KEY_FILE = "$env:USERPROFILE\.config\sops\age\keys.txt"
 
 # Clean temp directory to prevent indefinite clutter accumulation
 $diffTempDir = Join-Path ([System.IO.Path]::GetTempPath()) "docker-diffs"
-if (Test-Path $diffTempDir) { Remove-Item -Path "$diffTempDir\*" -Recurse -Force -ErrorAction SilentlyContinue }
+if (Test-Path -LiteralPath $diffTempDir) { Get-ChildItem -LiteralPath $diffTempDir -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }
 else { New-Item -ItemType Directory -Path $diffTempDir -Force | Out-Null }
 
 # Ensure BOM-less UTF-8 encoding for Linux compatibility in VS Code
@@ -75,8 +75,8 @@ $targetStacks = @()
 if ($Stack -contains 'all') {
     foreach ($dom in @("dell-server", "homeassistant-pos", "Justice")) {
         $domPath = Join-Path $localBase $dom
-        if (Test-Path $domPath) {
-            $targetStacks += Get-ChildItem -Path $domPath -Directory | ForEach-Object { "$dom/$($_.Name)" }
+        if (Test-Path -LiteralPath $domPath) {
+            $targetStacks += Get-ChildItem -LiteralPath $domPath -Directory | ForEach-Object { "$dom/$($_.Name)" }
         }
     }
 }
@@ -111,9 +111,9 @@ foreach ($s in $targetStacks) {
         $serviceName = ($s -split '[/\\]')[-1]
         $secTemp = Join-Path $diffTempDir $serviceName
         New-Item -ItemType Directory -Path $secTemp -Force | Out-Null
-        Copy-Item -Path "$localDir\*" -Destination $secTemp -Recurse -Force
+        Get-ChildItem -LiteralPath $localDir -Force | Copy-Item -Destination $secTemp -Recurse -Force
 
-        $encFiles = Get-ChildItem -Path "$localDir\secrets" -Filter "*.enc"
+        $encFiles = Get-ChildItem -LiteralPath "$localDir\secrets" -Filter "*.enc"
         New-Item -ItemType Directory -Path "$secTemp\secrets" -Force | Out-Null
         
         # Decrypt locally
@@ -149,8 +149,8 @@ foreach ($s in $targetStacks) {
                 ssh @sshArgs "rm -f /dev/shm/$decName" 2>$null
             }
             # Guaranteed local temp cleanup
-            if (Test-Path $secTemp) {
-                Remove-Item -Path $secTemp -Recurse -Force -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $secTemp) {
+                Remove-Item -LiteralPath $secTemp -Recurse -Force -ErrorAction SilentlyContinue
             }
         }
 

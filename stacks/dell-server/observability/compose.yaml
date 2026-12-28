@@ -35,10 +35,20 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+          cpus: '1.0'
+          pids: 256
+        reservations:
+          memory: 128M
+          cpus: '0.1'
 
   loki-proxy:
     image: alpine/socat:1.8.1.3@sha256:2443f596b9f49110a2c7de7d55cf64f5398caa1943b9552ff11469afab3137ed
     container_name: loki-proxy
+    <<: *default-logging
     restart: unless-stopped
     command: tcp-listen:3100,fork,reuseaddr tcp-connect:loki:3100
     ports:
@@ -160,6 +170,7 @@ services:
       - "wud.watch.digest=false"
     image: nicolargo/glances:latest-full@sha256:cba4ead5305e6fbfa1c40c2c048a5538649b26eacc383217f82b5af1997368dc
     container_name: glances
+    <<: *default-logging
     restart: unless-stopped
     # ══════════════════════════════════════════════════════════
     # HOST NETWORK JUSTIFICATION:

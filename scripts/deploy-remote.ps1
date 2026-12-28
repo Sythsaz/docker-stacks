@@ -124,7 +124,7 @@ if ($service -eq "home-assistant") {
 }
 
 # Parse compose.yaml for explicit container_name entries and service names to prevent container name conflicts
-$composeLines = Get-Content -Path $composeFile
+$composeLines = Get-Content -LiteralPath $composeFile
 $explicitContainerNames = @()
 $serviceNames = @()
 $inServicesBlock = $false
@@ -183,11 +183,11 @@ if ($domainPart -eq "Justice") {
     }
 }
 
-$stackItems = Get-ChildItem -Path $localStackPath | Where-Object { $_.Name -notin @("secrets", ".env", "scratch", "__pycache__") -and $_.Name -notmatch '(\.bak|~bak)$' }
+$stackItems = Get-ChildItem -LiteralPath $localStackPath | Where-Object { $_.Name -notin @("secrets", ".env", "scratch", "__pycache__") -and $_.Name -notmatch '(\.bak|~bak)$' }
 
 $hashExports = @()
 if ($stackItems.Count -gt 0) {
-    $configFiles = Get-ChildItem -Path $localStackPath -File -Recurse | Where-Object { 
+    $configFiles = Get-ChildItem -LiteralPath $localStackPath -File -Recurse | Where-Object { 
         $_.FullName -notmatch '[\\/](secrets|scratch|__pycache__)[\\/]' -and $_.Name -notmatch '(\.bak|~bak)$' -and 
         $_.Name -ne ".env" -and 
         $_.Name -notmatch '^docker-compose' -and 

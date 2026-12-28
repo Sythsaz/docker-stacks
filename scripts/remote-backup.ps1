@@ -136,7 +136,7 @@ try {
     Write-Host "Applying EFS Hardware/OS-level encryption to local backup..."
     & cipher.exe /e /a /s:"$localBackupDir" | Out-Null
 
-    $files = Get-ChildItem -Path $localBackupDir
+    $files = Get-ChildItem -LiteralPath $localBackupDir
     $totalSize = ($files | Measure-Object -Property Length -Sum).Sum / 1MB
     Write-Host "Local Backup completed & encrypted. Size: $([math]::Round($totalSize, 2)) MB." -ForegroundColor Green
 

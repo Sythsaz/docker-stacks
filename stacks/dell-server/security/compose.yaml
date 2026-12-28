@@ -144,6 +144,12 @@ services:
       - trivy_tmp:/tmp_vol
     networks:
       - security-net
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.5'
+          pids: 64
 
   trivy:
     profiles: ["scan"]

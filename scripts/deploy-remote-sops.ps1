@@ -102,12 +102,12 @@ try {
     # Critical: Recursively copy compose.yaml, .env, and all sidecar configuration files.
     # -Force is mandatory to ensure hidden sidecar files (e.g., .htpasswd) are included.
     # Explicitly exclude local 'data' mounts and raw 'secrets' to prevent raw .enc leakage
-    Get-ChildItem -Path $localStackDir -Force | Where-Object { $_.Name -notin @('data', 'secrets') } | Copy-Item -Destination $tempDir -Recurse -Force
+    Get-ChildItem -LiteralPath $localStackDir -Force | Where-Object { $_.Name -notin @('data', 'secrets') } | Copy-Item -Destination $tempDir -Recurse -Force
     
     $secretsDir = "$localStackDir\secrets"
-    if (Test-Path $secretsDir) {
+    if (Test-Path -LiteralPath $secretsDir) {
         New-Item -ItemType Directory -Path "$tempDir\secrets" -Force | Out-Null
-        $encFiles = Get-ChildItem -Path $secretsDir -Filter "*.enc"
+        $encFiles = Get-ChildItem -LiteralPath $secretsDir -Filter "*.enc"
         
         foreach ($file in $encFiles) {
             $decryptedName = $file.Name -replace '\.enc$', ''
@@ -159,8 +159,8 @@ try {
     Write-Host "Copying files via SCP..."
     if (-not $DryRun) {
         # Transfer decrypted secrets directly to the remote RAM disk (/dev/shm) first
-        if (Test-Path "$tempDir\secrets") {
-            $decryptedFiles = @(Get-ChildItem -Path "$tempDir\secrets" -File)
+        if (Test-Path -LiteralPath "$tempDir\secrets") {
+            $decryptedFiles = @(Get-ChildItem -LiteralPath "$tempDir\secrets" -File)
             if ($decryptedFiles.Count -gt 0) {
                 Write-Host "Transferring decrypted secrets natively to remote /dev/shm memory..."
                 
@@ -176,7 +176,7 @@ try {
                 }
             }
             # Purge plaintext secrets locally so they are NOT caught in the main recursive SCP to the persistent disk
-            Remove-Item -Path "$tempDir\secrets" -Recurse -Force
+            Remove-Item -LiteralPath "$tempDir\secrets" -Recurse -Force
         }
 
         # Main stack transfer (compose file, config dirs, etc.) to the persistent disk
@@ -191,7 +191,7 @@ try {
         Write-Host "[DRY-RUN] Would execute: scp -i $sshKey -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=5 -r `"$tempDir/.`" `"${sshTarget}:${remoteStackDir}/`"" -ForegroundColor Yellow
     }
 
-    $configFiles = Get-ChildItem -Path $localStackDir -File -Recurse | Where-Object { 
+    $configFiles = Get-ChildItem -LiteralPath $localStackDir -File -Recurse | Where-Object { 
         $_.FullName -notmatch '[\\/]secrets[\\/]' -and 
         $_.Name -ne ".env" -and 
         $_.Name -notmatch '^docker-compose' -and 
@@ -273,7 +273,7 @@ finally {
         Write-Host "Securely wiping decrypted temp files at $tempDir..."
         # Forensic cleanup: Zero out plaintext files before deletion to prevent disk recovery.
         # -Force is mandatory to ensure hidden files like .env are not skipped
-        Get-ChildItem -Path "$tempDir" -File -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object {
+        Get-ChildItem -LiteralPath "$tempDir" -File -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object {
             $lockedFile = $_.FullName
             $lockedName = $_.Name
             try {
@@ -288,6 +288,6 @@ finally {
         # Micro-delay to ensure file handles are released before forcefully removing the directory
         Start-Sleep -Milliseconds 100
         # Silently continue if background AV locks the empty folder to prevent a false-positive terminating error
-        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $tempDir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
