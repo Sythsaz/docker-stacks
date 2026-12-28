@@ -1,0 +1,13 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = [
+    "stacks",
+    "archive",
+    ".kilo",
+    ".ruff_cache",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "BLE", "PERF", "UP"]
+ignore = ["E501"]

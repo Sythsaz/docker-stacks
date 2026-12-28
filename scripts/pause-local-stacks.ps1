@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Gaming/streaming mode — pause or resume local Docker stacks.
 .DESCRIPTION
@@ -64,7 +64,7 @@ function Write-ModeLog {
             New-Item -Path $parent -ItemType Directory -Force | Out-Null
         }
         [System.IO.File]::AppendAllText($logFile, "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $Message`r`n", $utf8NoBom)
-    } catch {}
+    } catch { Write-Verbose "Mode log write failed: $($_.Exception.Message)" }
 }
 
 & docker info 2>$null | Out-Null

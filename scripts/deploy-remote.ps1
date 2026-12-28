@@ -196,13 +196,13 @@ if ($stackItems.Count -gt 0) {
 
     $hashString = ""
     foreach ($file in $configFiles) {
-        $hashString += (Get-FileHash $file.FullName -Algorithm MD5).Hash
+        $hashString += (Get-FileHash $file.FullName -Algorithm SHA256).Hash
     }
 
     if ($hashString) {
         $bytes = [System.Text.Encoding]::UTF8.GetBytes($hashString)
         $stream = [System.IO.MemoryStream]::new($bytes)
-        $stackHash = (Get-FileHash -InputStream $stream -Algorithm MD5).Hash
+        $stackHash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash
         $stream.Close()
         $hashExports += "export STACK_CONFIG_HASH=`"$stackHash`""
     }

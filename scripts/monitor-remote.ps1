@@ -28,7 +28,6 @@ $ErrorActionPreference = 'Stop'
 
 $stackParts = $Stack -split "[/\\]"
 $domainPart = $stackParts[0]
-$serviceName = $stackParts[1]
 
 if ($domainPart -eq "Justice") {
     $remoteUser = "jusparr"

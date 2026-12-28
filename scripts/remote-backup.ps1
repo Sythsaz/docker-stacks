@@ -53,8 +53,8 @@ if (-not $UseLegacyLocalScp -and $Target -in @('dell-server', 'homeassistant-pos
         $bkpLogFile = "D:\_Consolidation_Manifests\Logs\Docker_Remote_Backup.log"
         $bkpLogDir = Split-Path $bkpLogFile -Parent
         if (-not (Test-Path -LiteralPath $bkpLogDir)) { New-Item -Path $bkpLogDir -ItemType Directory -Force | Out-Null }
-        [System.IO.File]::AppendAllText($bkpLogFile, "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] [AGE_BACKUP_OK] Target=$Target RemoteScript=$remoteScript`r`n", [System.Text.UTF8Encoding]::new($false))
-    } catch {}
+        [System.IO.File]::AppendAllText($bkpLogFile, "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] [AGE_BACKUP_OK] Target=$Target Stack=$Stack RemoteScript=$remoteScript`r`n", [System.Text.UTF8Encoding]::new($false))
+    } catch { Write-Verbose "Backup log write failed: $($_.Exception.Message)" }
     Write-Host "[OK] Remote zero-knowledge backup completed on $Target." -ForegroundColor Green
     return
 }
@@ -69,8 +69,8 @@ if (-not $UseLegacyLocalScp -and $Target -eq 'Justice') {
         $bkpLogFile = "D:\_Consolidation_Manifests\Logs\Docker_Remote_Backup.log"
         $bkpLogDir = Split-Path $bkpLogFile -Parent
         if (-not (Test-Path -LiteralPath $bkpLogDir)) { New-Item -Path $bkpLogDir -ItemType Directory -Force | Out-Null }
-        [System.IO.File]::AppendAllText($bkpLogFile, "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] [JUSTICE_REMOTE_CHECK_OK] Target=Justice`r`n", [System.Text.UTF8Encoding]::new($false))
-    } catch {}
+        [System.IO.File]::AppendAllText($bkpLogFile, "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] [JUSTICE_REMOTE_CHECK_OK] Target=Justice Stack=$Stack`r`n", [System.Text.UTF8Encoding]::new($false))
+    } catch { Write-Verbose "Backup log write failed: $($_.Exception.Message)" }
     Write-Host "[OK] Justice remote stack inspection complete (pass -UseLegacyLocalScp to dump/fetch EFS backups)." -ForegroundColor Green
     return
 }

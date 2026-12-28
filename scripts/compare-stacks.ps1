@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Visually diffs compiled local vs remote Docker compose stacks using VS Code.
     Sanitizes absolute path expansions, cross-OS line endings, and path separators
@@ -43,7 +43,7 @@ function ConvertTo-CanonicalConfig {
     $baseFwd = ($BaseDir -replace '\\', '/').TrimEnd('/') + '/'
     $secFwd = if ($SecTempDir) { ($SecTempDir -replace '\\', '/').TrimEnd('/') + '/secrets/' } else { "" }
 
-    function Normalize-Node($Node) {
+    function ConvertTo-NormalizedNode($Node) {
         if ($null -eq $Node) { return $null }
         if ($Node -is [string]) {
             $sNorm = $Node -replace '\\', '/'
@@ -58,17 +58,17 @@ function ConvertTo-CanonicalConfig {
         if ($Node -is [System.Management.Automation.PSCustomObject]) {
             $ordered = [ordered]@{}
             foreach ($prop in ($Node.PSObject.Properties | Sort-Object Name)) {
-                $ordered[$prop.Name] = Normalize-Node $prop.Value
+                $ordered[$prop.Name] = ConvertTo-NormalizedNode $prop.Value
             }
             return $ordered
         }
         if ($Node -is [System.Collections.IList]) {
-            return , @($Node | ForEach-Object { Normalize-Node $_ })
+            return , @($Node | ForEach-Object { ConvertTo-NormalizedNode $_ })
         }
         return $Node
     }
 
-    return (Normalize-Node ($RawJson | ConvertFrom-Json) | ConvertTo-Json -Depth 100)
+    return (ConvertTo-NormalizedNode ($RawJson | ConvertFrom-Json) | ConvertTo-Json -Depth 100)
 }
 
 $targetStacks = @()
