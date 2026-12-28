@@ -16,6 +16,8 @@ services:
     container_name: homeassistant
     mac_address: 02:42:0a:00:14:37
     <<: *default-logging
+    security_opt:
+      - no-new-privileges:true
     cap_add:
       - NET_ADMIN
       - NET_RAW

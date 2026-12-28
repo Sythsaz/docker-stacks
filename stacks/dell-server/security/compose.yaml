@@ -138,6 +138,8 @@ services:
     image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
     container_name: trivy-init
     <<: *default-logging
+    security_opt:
+      - no-new-privileges:true
     command: sh -c "chown -R 1000:1000 /cache /tmp_vol"
     volumes:
       - trivy_cache:/cache
