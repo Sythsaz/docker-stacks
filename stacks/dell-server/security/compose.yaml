@@ -94,7 +94,7 @@ services:
       - "wud.trigger.type=discord"
       ## Ignore changes to digests to bring back latest ver num instead of tag
       - "wud.watch.digest=false"
-    image: infisical/infisical:v0.165.13@sha256:6c71533516d185291c1609f09019b1f8a6014cf332a474aa5006fbf07dc4d0bc
+    image: infisical/infisical:v0.167.32@sha256:d557edb65d346e072f7ce5e75692a60482438dd9d11b9398c3d6be6c5c470336
     container_name: infisical
     <<: *default-logging
     restart: unless-stopped
