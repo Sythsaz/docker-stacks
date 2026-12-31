@@ -28,6 +28,8 @@ rest:
           - active_pet_cam
           - stream_uptime_sec
           - next_cutover_sec
+          - cutover_active
+          - secondary_pet_cam
           - dropped_frames_pct
           - mics_muted
           - mics_verified
@@ -35,6 +37,8 @@ rest:
           - pii_enabled
           - night_window_active
           - night_tts_muted
+          - mod_safety_applied
+          - mod_safety_sb_synced
           - unattended_safety
           - in_fallback_scene
           - cutover_count
