@@ -100,7 +100,7 @@ services:
     labels:
       - "wud.watch=true"
       - "wud.watch.digest=true"
-    image: wordpress:7.1.5-php8.5-apache@sha256:d06359ad3dd77b89e3f49f4ab633222b5367a81d63d4bdf02013b94442147674
+    image: wordpress:7.2.0-php8.5-apache@sha256:3c32072a5633d6bb7ecaa3ed81f55c340c591523ea72622e53a1c8ab9b4f0f07
     mac_address: 02:42:0a:00:14:16
     <<: *default-logging
     security_opt:
